@@ -51,8 +51,8 @@ sudo apt update
 sudo apt install -y build-essential rustc cargo pkg-config libssl-dev
 cd desktop/dash/
 cargo build --release
-cd ../../
 sudo cp target/release/dash /usr/local/bin/
+cd ../../
 mkdir -p ~/.config/dash/
 cp desktop/dash-config/config.toml ~/.config/dash/
 
