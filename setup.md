@@ -37,16 +37,6 @@ cd linux-set-up-docs/
 
 > All SH files in this repository should be run from the root of the Linux Set Up Docs directory
 
-## Connect to Git accounts
-
-Run:
-```
-chmod +x guides/git/connect-to-online-git-accounts.sh
-./guides/git/connect-to-online-git-accounts.sh
-```
-
-Follow the docs in [connect-to-online-git-accounts.md](./guides/git/connect-to-online-git-accounts.md)
-
 ## Install Alacritty
 
 Run:
@@ -92,3 +82,13 @@ chmod +x display-manager/login-screen/install-login-screen.sh display-manager/lo
 ./display-manager/login-screen/install-login-screen.sh
 ./display-manager/lock-screen/install-lock-screen.sh
 ```
+
+## Connect to Git accounts
+
+Run:
+```
+chmod +x guides/git/connect-to-online-git-accounts.sh
+./guides/git/connect-to-online-git-accounts.sh
+```
+
+Follow the docs in [connect-to-online-git-accounts.md](./guides/git/connect-to-online-git-accounts.md)
