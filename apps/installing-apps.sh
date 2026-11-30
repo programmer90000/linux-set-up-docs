@@ -220,7 +220,7 @@ echo "Installing Pipewire"
 sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer pavucontrol
 
 echo "Installing Network Manager Applet"
-sudo apt install network-manager-applet
+sudo apt install -y network-manager-applet
 
 echo "Installing ssh"
 sudo apt install -y ssh
