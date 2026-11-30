@@ -75,9 +75,8 @@ chmod +x desktop/install-desktop.sh
 
 Run:
 ```
-chmod +x display-manager/login-screen/install-login-screen.sh display-manager/lock-screen/install-lock-screen.sh
-./display-manager/login-screen/install-login-screen.sh
-./display-manager/lock-screen/install-lock-screen.sh
+chmod +x display-manager/install-display-manager.sh
+./display-manager/install-display-manager.sh
 ```
 
 ## Connect to Git accounts
