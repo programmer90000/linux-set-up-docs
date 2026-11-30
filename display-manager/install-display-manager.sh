@@ -34,7 +34,7 @@ sudo apt update
 sudo apt install -y greetd cargo rustc pkg-config libgtk-4-dev libgtk4-layer-shell-dev polkitd libpam0g-dev clang libclang-dev
 cd display-manager/lock-screen/
 cargo build --release
-sudo install -Dm755 target/release/wayfire-greetd-ui /usr/local/bin/wayfire-greetd-ui
+sudo install -Dm755 target/release/lock-screen /usr/local/bin/lock-screen
 cd ../../
 sudo mkdir -p "${LOCK_SCREEN_THEME_DIR}/assets"
 sudo mkdir -p "${LOCK_SCREEN_THEME_DIR}/${CURRENT_USER}"

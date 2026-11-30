@@ -1,5 +1,5 @@
 [package]
-name = "wayfire-greetd-ui"
+name = "lock-screen"
 version = "0.1.0"
 edition = "2021"
 
