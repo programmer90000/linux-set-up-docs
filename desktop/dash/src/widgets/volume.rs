@@ -262,9 +262,39 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     let inp = Section::new("Input", "source", "🎤");
     let apps = AppSection::new();
     
-    content.append(&out.root);
-    content.append(&inp.root);
-    content.append(&apps.root);
+    let stack = gtk::Stack::new();
+    stack.set_transition_type(gtk::StackTransitionType::SlideLeftRight);
+    stack.set_transition_duration(150);
+    
+    stack.add_named(&out.root, Some("output"));
+    stack.add_named(&inp.root, Some("input"));
+    stack.add_named(&apps.root, Some("apps"));
+    
+    let tab_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    tab_box.add_css_class("linked");
+    tab_box.set_halign(gtk::Align::Center);
+    
+    let btn_out = gtk::Button::with_label("🔊");
+    let btn_inp = gtk::Button::with_label("🎤");
+    let btn_apps = gtk::Button::with_label("📱");
+    
+    let buttons = [btn_out, btn_inp, btn_apps];
+    let names = ["output", "input", "apps"];
+    let tooltips = ["Output Devices", "Input Devices", "Applications"];
+    
+    for ((btn, name), tooltip) in buttons.iter().zip(names.iter()).zip(tooltips.iter()) {
+        btn.add_css_class("flat");
+        btn.set_tooltip_text(Some(tooltip));
+        let stack_clone = stack.clone();
+        let name_string = name.to_string();
+        btn.connect_clicked(move |_| {
+            stack_clone.set_visible_child_name(&name_string);
+        });
+        tab_box.append(btn);
+    }
+    
+    content.append(&tab_box);
+    content.append(&stack);
     
     let (mb, _pop) = menu_button(ctx, &content);
     mb.set_label(&base_icon);
