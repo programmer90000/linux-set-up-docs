@@ -79,6 +79,13 @@ chmod +x display-manager/install-display-manager.sh
 ./display-manager/install-display-manager.sh
 ```
 
+## Start Wayfire
+
+Run:
+```
+wayfire
+```
+
 ## Connect to Git accounts
 
 Run:
