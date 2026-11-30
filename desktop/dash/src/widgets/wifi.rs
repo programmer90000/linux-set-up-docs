@@ -8,7 +8,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         kind: "wifi", 
         icon: "📶",
         watch: Some("nmcli monitor"),
-        command: Some(r##"nmcli -t -f TYPE,STATE,CONNECTION dev | awk -F: '$1=="wifi"&&$2=="connected"{print $3;f=1} END{if(!f)print "down"}'"##),
+        command: Some(r##"nmcli -t -f TYPE,STATE,CONNECTION dev | awk -F: '$2=="connected" && $3!="" {print $3; f=1} END {if(!f)print "down"}'"##),
         on_click: None,
         ..Default::default()
     });
