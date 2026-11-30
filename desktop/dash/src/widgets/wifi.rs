@@ -1,45 +1,141 @@
-use super::{command::{build as cmd, Defaults}, Ctx};
+use super::{menu_button, tag, Ctx};
+use crate::source;
 use gtk4 as gtk;
-use gtk::{gio, prelude::*};
-use std::process::Command;
+use gtk::{gio, glib, prelude::*};
+use std::{cell::RefCell, process::Command, rc::Rc, time::Duration};
 
-pub fn build(ctx: &Ctx) -> gtk::Widget {
-    let widget = cmd(ctx, Defaults {
-        kind: "wifi", 
-        icon: "📶",
-        watch: Some("nmcli monitor"),
-        command: Some(r##"nmcli -t -f TYPE,STATE,CONNECTION dev | awk -F: '$2=="connected" && $3!="" {print $3; f=1} END {if(!f)print "down"}'"##),
-        on_click: None,
-        ..Default::default()
-    });
-    
-    if let Ok(button) = widget.clone().downcast::<gtk::Button>() {
-        let menu = gio::Menu::new();
-        menu.append(Some("Edit Connections"), Some("wifi_menu.open-nm-editor"));
+struct NetworkSection {
+    root: gtk::Box,
+    status_label: gtk::Label,
+    details_label: gtk::Label,
+}
+
+impl NetworkSection {
+    fn new() -> Self {
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        root.set_margin_start(12);
+        root.set_margin_end(12);
+        root.set_margin_top(12);
+        root.set_margin_bottom(12);
         
-        let popover = gtk::PopoverMenu::from_model(Some(&menu));
-        popover.set_parent(&button);
-        popover.set_has_arrow(false);
+        let title = gtk::Label::new(Some("Network Connection"));
+        title.set_xalign(0.0);
+        title.add_css_class("section-title");
+        root.append(&title);
         
-        let action = gio::SimpleAction::new("open-nm-editor", None);
-        action.connect_activate(move |_, _| {
-            Command::new("nm-connection-editor").spawn().ok();
-        });
+        let status_label = gtk::Label::new(Some("Checking status..."));
+        status_label.set_xalign(0.0);
+        root.append(&status_label);
         
-        let action_group = gio::SimpleActionGroup::new();
-        action_group.add_action(&action);
-        button.insert_action_group("wifi_menu", Some(&action_group));
+        let details_label = gtk::Label::new(Some("Details unavailable"));
+        details_label.set_xalign(0.0);
+        details_label.add_css_class("muted");
+        root.append(&details_label);
         
-        let gesture = gtk::GestureClick::new();
-        gesture.set_button(3);
-        let popover_clone = popover.clone();
-        gesture.connect_pressed(move |_, _, x, y| {
-            let rect = gtk::gdk::Rectangle::new(x as i32, y as i32,  1, 1);
-            popover_clone.set_pointing_to(Some(&rect));
-            popover_clone.popup();
-        });
-        button.add_controller(gesture);
+        NetworkSection { root, status_label, details_label }
     }
     
-    widget
+    fn update(&self, name: &str, details: &str) {
+        if name == "down" || name.is_empty() {
+            self.status_label.set_text("Status: Disconnected");
+        } else {
+            self.status_label.set_text(&format!("Connected: {}", name));
+            self.details_label.set_text(details);
+        }
+    }
+}
+
+pub fn build(ctx: &Ctx) -> gtk::Widget {
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    let net_section = NetworkSection::new();
+    content.append(&net_section.root);
+    
+    let (mb, _pop) = menu_button(ctx, &content);
+    mb.set_label("📶");
+    tag(&mb, "network");
+    
+    let menu = gio::Menu::new();
+    menu.append(Some("Edit Connections"), Some("net_menu.open-nm-editor"));
+    
+    let popover = gtk::PopoverMenu::from_model(Some(&menu));
+    popover.set_parent(&mb);
+    popover.set_has_arrow(false);
+    
+    let action = gio::SimpleAction::new("open-nm-editor", None);
+    action.connect_activate(move |_, _| {
+        Command::new("nm-connection-editor").spawn().ok();
+    });
+    
+    let action_group = gio::SimpleActionGroup::new();
+    action_group.add_action(&action);
+    mb.insert_action_group("net_menu", Some(&action_group));
+    
+    let gesture = gtk::GestureClick::new();
+    gesture.set_button(3);
+    let popover_clone = popover.clone();
+    gesture.connect_pressed(move |_, _, x, y| {
+        let rect = gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1);
+        popover_clone.set_pointing_to(Some(&rect));
+        popover_clone.popup();
+    });
+    mb.add_controller(gesture);
+    
+    let mbc = mb.clone();
+    glib::spawn_future_local(async move {
+        let ev = source::lines("nmcli monitor");
+        loop {
+            let output = Command::new("sh")
+                .arg("-c")
+                .arg(r##"nmcli -t -f TYPE,STATE,CONNECTION dev | awk -F: '$2=="connected" && $3!="" {print $3; f=1} END {if(!f)print "down"}'"##)
+                .output();
+            
+            let conn_name = if let Ok(out) = output {
+                String::from_utf8_lossy(&out.stdout).trim().to_string()
+            } else {
+                "down".into()
+            };
+            
+            let details_output = Command::new("sh")
+                .arg("-c")
+                .arg(r##"
+                    dev=$(nmcli -t -f DEVICE,STATE dev | awk -F: '$2=="connected"{print $1; exit}')
+                    if [ -n "$dev" ]; then
+                        ip=$(ip -4 -o addr show dev "$dev" 2>/dev/null | awk '{print $4}' | cut -d/ -f1)
+                        speed=$(cat /sys/class/net/$dev/speed 2>/dev/null)
+                        if [ -n "$speed" ] && [ "$speed" -gt 0 ] 2>/dev/null; then
+                            speed_str="${speed} Mbps"
+                        else
+                            speed_str="N/A"
+                        fi
+                        echo "IP: ${ip:-N/A} | Speed: $speed_str"
+                    else
+                        echo "IP: N/A | Speed: N/A"
+                    fi
+                "##)
+                .output();
+                
+            let details = if let Ok(out) = details_output {
+                String::from_utf8_lossy(&out.stdout).trim().to_string()
+            } else {
+                "IP: N/A | Speed: N/A".into()
+            };
+            
+            if conn_name == "down" || conn_name.is_empty() {
+                mbc.set_label("📶 down");
+                mbc.add_css_class("muted");
+                net_section.update("down", "");
+            } else {
+                mbc.set_label(&format!("📶 {}", conn_name));
+                mbc.remove_css_class("muted");
+                net_section.update(&conn_name, &details);
+            }
+            
+            // Wait for next monitor event line
+            if ev.recv().await.is_err() {
+                break;
+            }
+        }
+    });
+    
+    mb.upcast()
 }
