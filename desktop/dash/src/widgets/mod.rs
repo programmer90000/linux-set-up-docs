@@ -18,7 +18,7 @@ pub mod pipewire;
 pub mod power;
 pub mod volume;
 pub mod wheeltani;
-pub mod wifi;
+pub mod network;
 pub mod workspaces;
 
 pub struct Ctx {
@@ -40,7 +40,7 @@ pub fn build(kind: &str, ctx: &Ctx) -> Option<gtk::Widget> {
         "notifications" => notifications::build(ctx),
         "copyq" => copyq::build(ctx),
         "volume" => volume::build(ctx),
-        "wifi" => wifi::build(ctx),
+        "network" => network::build(ctx),
         "keyboard_layout" => keyboard_layout::build(ctx),
         "mpd" => mpd::build(ctx),
         "pipewire" => pipewire::build(ctx),

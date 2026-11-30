@@ -87,7 +87,7 @@ pub fn load(path: &Path) -> Config {
         c.panel.push(PanelCfg {
             position: d_pos(), size: d_size(), spacing: d_spacing(), monitors: vec![],
             left: vec!["app_list".into(), "workspaces".into(), "notifications".into()],
-            right: vec!["copyq".into(), "volume".into(), "wifi".into(), "caps_lock".into(), "date".into(), "clock".into(), "show_more".into(), "power".into()],
+            right: vec!["copyq".into(), "volume".into(), "network".into(), "caps_lock".into(), "date".into(), "clock".into(), "show_more".into(), "power".into()],
             more: vec![
                 "volume".into(),
                 "copyq".into(),
