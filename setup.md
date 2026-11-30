@@ -59,12 +59,9 @@ chmod +x boot-theme/install-boot-theme.sh
 
 Run:
 ```
-chmod +x apps/installing-apps.sh apps/get-and-install.sh
+chmod +x apps/installing-apps.sh
 ./apps/installing-apps.sh
-./apps/get-and-install.sh
 ```
-
-Follow the docs in [apps/config/set-up-individual-apps.md](apps/set-up-individual-apps.md)
 
 ## Install Desktop
 
@@ -92,3 +89,15 @@ chmod +x guides/git/connect-to-online-git-accounts.sh
 ```
 
 Follow the docs in [connect-to-online-git-accounts.md](./guides/git/connect-to-online-git-accounts.md)
+
+## Get and install apps
+
+Run:
+```
+chmod +x apps/get-and-install.sh
+./apps/get-and-install.sh
+```
+
+## Setup individual apps
+
+Follow the docs in [apps/config/set-up-individual-apps.md](apps/set-up-individual-apps.md)
