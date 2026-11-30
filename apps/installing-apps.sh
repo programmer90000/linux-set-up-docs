@@ -219,6 +219,9 @@ sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients virtinst brid
 echo "Installing Pipewire"
 sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer
 
+echo "Installing Network Manager Applet"
+sudo apt install network-manager-applet
+
 echo "Installing ssh"
 sudo apt install -y ssh
 
