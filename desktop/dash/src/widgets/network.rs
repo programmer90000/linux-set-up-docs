@@ -7,6 +7,7 @@ use std::{cell::RefCell, process::Command, rc::Rc, time::Duration};
 struct NetworkSection {
     root: gtk::Box,
     status_label: gtk::Label,
+    type_label: gtk::Label,
     details_label: gtk::Label,
 }
 
@@ -27,19 +28,26 @@ impl NetworkSection {
         status_label.set_xalign(0.0);
         root.append(&status_label);
         
+        let type_label = gtk::Label::new(Some("Type: N/A"));
+        type_label.set_xalign(0.0);
+        root.append(&type_label);
+        
         let details_label = gtk::Label::new(Some("Details unavailable"));
         details_label.set_xalign(0.0);
         details_label.add_css_class("muted");
         root.append(&details_label);
         
-        NetworkSection { root, status_label, details_label }
+        NetworkSection { root, status_label, type_label, details_label }
     }
     
-    fn update(&self, name: &str, details: &str) {
-        if name == "down" || name.is_empty() {
+    fn update(&self, conn_type: &str, name: &str, details: &str) {
+        if conn_type == "down" || name.is_empty() {
             self.status_label.set_text("Status: Disconnected");
+            self.type_label.set_text("Type: N/A");
+            self.details_label.set_text("Details unavailable");
         } else {
             self.status_label.set_text(&format!("Connected: {}", name));
+            self.type_label.set_text(&format!("Type: {}", conn_type));
             self.details_label.set_text(details);
         }
     }
@@ -86,13 +94,21 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         loop {
             let output = Command::new("sh")
                 .arg("-c")
-                .arg(r##"nmcli -t -f TYPE,STATE,CONNECTION dev | awk -F: '$2=="connected" && $3!="" {print $3; f=1} END {if(!f)print "down"}'"##)
+                .arg(r##"nmcli -t -f TYPE,STATE,CONNECTION dev | awk -F: '$2=="connected" && $3!="" {print $1 ":" $3; f=1} END {if(!f)print "down"}'"##)
                 .output();
             
-            let conn_name = if let Ok(out) = output {
+            let conn_info = if let Ok(out) = output {
                 String::from_utf8_lossy(&out.stdout).trim().to_string()
             } else {
                 "down".into()
+            };
+            
+            let (conn_type, conn_name) = if conn_info == "down" || conn_info.is_empty() {
+                ("down", "".to_string())
+            } else if let Some((t, n)) = conn_info.split_once(':') {
+                (t, n.to_string())
+            } else {
+                ("unknown", conn_info)
             };
             
             let details_output = Command::new("sh")
@@ -123,11 +139,11 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
             if conn_name == "down" || conn_name.is_empty() {
                 mbc.set_label("📶❌");
                 mbc.add_css_class("muted");
-                net_section.update("down", "");
+                net_section.update("down", "", "");
             } else {
                 mbc.set_label("📶");
                 mbc.remove_css_class("muted");
-                net_section.update(&conn_name, &details);
+                net_section.update(&conn_type, &conn_name, &details);
             }
             
             // Wait for next monitor event line
