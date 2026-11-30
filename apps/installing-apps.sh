@@ -217,7 +217,7 @@ echo "Installing QEMU/KVM"
 sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients virtinst bridge-utils
 
 echo "Installing Pipewire"
-sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer
+sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer pavucontrol
 
 echo "Installing Network Manager Applet"
 sudo apt install network-manager-applet
