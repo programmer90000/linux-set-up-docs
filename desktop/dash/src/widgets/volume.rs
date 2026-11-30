@@ -1,7 +1,7 @@
 use super::{menu_button, tag, Ctx};
 use crate::source;
 use gtk4 as gtk;
-use gtk::{glib, prelude::*};
+use gtk::{gio, glib, prelude::*};
 use std::{cell::{Cell, RefCell}, process::Command, rc::Rc, time::Duration};
 
 #[derive(Clone, Default)]
@@ -299,6 +299,32 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     let (mb, _pop) = menu_button(ctx, &content);
     mb.set_label(&base_icon);
     tag(&mb, "volume");
+    
+    let menu = gio::Menu::new();
+    menu.append(Some("pavucontrol"), Some("widget.open-pavucontrol"));
+    
+    let popover = gtk::PopoverMenu::from_model(Some(&menu));
+    popover.set_parent(&mb);
+    popover.set_has_arrow(false);
+    
+    let action = gio::SimpleAction::new("open-pavucontrol", None);
+    action.connect_activate(move |_, _| {
+        Command::new("pavucontrol").spawn().ok();
+    });
+    
+    let action_group = gio::SimpleActionGroup::new();
+    action_group.add_action(&action);
+    mb.insert_action_group("widget", Some(&action_group));
+    
+    let gesture = gtk::GestureClick::new();
+    gesture.set_button(3);
+    let popover_clone = popover.clone();
+    gesture.connect_pressed(move |_, _, x, y| {
+        let rect = gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1);
+        popover_clone.set_pointing_to(Some(&rect));
+        popover_clone.popup();
+    });
+    mb.add_controller(gesture);
     
     let rx = snapshots();
     let (mbc, report) = (mb.clone(), ctx.report.clone());
