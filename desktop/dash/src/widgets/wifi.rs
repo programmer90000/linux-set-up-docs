@@ -51,7 +51,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     content.append(&net_section.root);
     
     let (mb, _pop) = menu_button(ctx, &content);
-    mb.set_label("📶");
+    mb.set_label("📶❌");
     tag(&mb, "network");
     
     let menu = gio::Menu::new();
@@ -121,11 +121,11 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
             };
             
             if conn_name == "down" || conn_name.is_empty() {
-                mbc.set_label("📶 down");
+                mbc.set_label("📶❌");
                 mbc.add_css_class("muted");
                 net_section.update("down", "");
             } else {
-                mbc.set_label(&format!("📶 {}", conn_name));
+                mbc.set_label("📶");
                 mbc.remove_css_class("muted");
                 net_section.update(&conn_name, &details);
             }
