@@ -28,8 +28,8 @@ sudo cp display-manager/login-screen/config/wayfire-greeter.ini /etc/greetd/wayf
 sudo cp display-manager/login-screen/config/config.toml /etc/greetd/config.toml
 sudo mkdir -p /etc/polkit-1/rules.d
 sudo cp display-manager/login-screen/rules.d/50-greetd-power.rules /etc/polkit-1/rules.d/50-greetd-power.rules
-
 sudo mkdir -p /usr/share/greetd/login-screen/
+
 sudo apt update
 sudo apt install -y greetd cargo rustc pkg-config libgtk-4-dev libgtk4-layer-shell-dev polkitd libpam0g-dev clang libclang-dev
 cd display-manager/lock-screen/
