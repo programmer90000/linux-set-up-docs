@@ -15,7 +15,7 @@ sudo apt update
 sudo apt install -y greetd cargo rustc pkg-config libgtk-4-dev libgtk4-layer-shell-dev polkitd
 cd display-manager/login-screen/
 cargo build --release
-sudo install -Dm755 target/release/wayfire-greetd-ui /usr/local/bin/login-screen
+sudo install -Dm755 target/release/login-screen /usr/local/bin/login-screen
 cd ../../
 sudo mkdir -p "${LOGIN_SCREEN_THEME_DIR}/assets"
 sudo mkdir -p "${LOGIN_SCREEN_THEME_DIR}/${CURRENT_USER}"
