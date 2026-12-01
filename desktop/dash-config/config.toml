@@ -19,6 +19,9 @@ items = [
     { label = "Terminal", icon = "alacritty", command = "alacritty" },
 ]
 
+[widget.bluetooth]
+show_on_dash = "nonempty"
+
 [widget.clock]
 format = "%H:%M"
 
