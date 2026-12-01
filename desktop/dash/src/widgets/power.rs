@@ -10,7 +10,7 @@ fn item(label: &str, cmd: &str) -> Item {
 pub fn build(ctx: &Ctx) -> gtk::Widget {
     let items = if ctx.cfg.items.is_empty() {
         vec![
-            item("Lock", "lock-screen")
+            item("Lock", "lock-screen"),
             item("Suspend", "systemctl suspend"),
             item("Reboot", "systemctl reboot"),
             item("Power off", "systemctl poweroff"),
