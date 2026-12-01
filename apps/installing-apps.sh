@@ -270,6 +270,9 @@ sudo apt install -y tig
 echo "Installing Rust"
 sudo apt install -y rustc cargo
 
+echo "Installing Blueman Bluetooth Manager"
+sudo apt install blueman bluez
+
 echo "Installing Extrepo"
 sudo apt install -y extrepo
 sudo cp apps/config/extrepo/config.yaml /etc/extrepo/config.yaml
