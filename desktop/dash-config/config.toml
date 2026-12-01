@@ -30,6 +30,11 @@ stream = "swaync-client -swb"
 on_click = "swaync-client -t -sw"
 show_on_dash = "nonempty"
 
+[widget.wheeltani]
+type = "wheeltani"
+icon = "🖱"
+show_on_dash = "noempty"
+
 [widget.power]
 items = [
     { label = "Suspend",   command = "systemctl suspend" },
