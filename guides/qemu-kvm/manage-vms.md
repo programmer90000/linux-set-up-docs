@@ -12,7 +12,7 @@ virsh list --all
 
 To get the IP or port of a VM, run:
 ```
-virsh vncdisplay <vm_name>
+remote-viewer $(virsh vncdisplay <vm_name>)
 ```
 
 To connect to a VM, run:
