@@ -6,7 +6,6 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::process::Command;
 use std::thread;
-use std::time::Duration;
 
 pub fn build(ctx: &Ctx) -> gtk::Widget {
     let icon = ctx.cfg.icon.clone().unwrap_or_else(|| "🖱".into());
@@ -30,12 +29,10 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
                     if let Ok(status) = line {
                         let active = status.trim() == "active";
                         if sender.send_blocking(active).is_err() {
-                            break;
+                            return;
                         }
                     }
                 }
-            } else {
-                thread::sleep(Duration::from_secs(1));
             }
         }
     });
