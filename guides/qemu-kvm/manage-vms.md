@@ -17,5 +17,5 @@ remote-viewer $(virsh vncdisplay <vm_name>)
 
 To connect to a VM, run:
 ```
-vncviewer 127.0.0.1:5901
+remote-viewer spice://127.0.0.1:5900
 ```
