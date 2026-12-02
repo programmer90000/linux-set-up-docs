@@ -12,10 +12,14 @@ virsh list --all
 
 To get the IP or port of a VM, run:
 ```
-remote-viewer $(virsh vncdisplay <vm_name>)
+virsh domdisplay <vm_name>
 ```
 
-To connect to a VM, run:
+To connect to a VM, run either:
+```
+remote-viewer <vm_name>
+```
+or
 ```
 remote-viewer spice://127.0.0.1:5900
 ```
