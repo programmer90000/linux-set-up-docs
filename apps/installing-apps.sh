@@ -271,7 +271,7 @@ echo "Installing Rust"
 sudo apt install -y rustc cargo
 
 echo "Installing Blueman Bluetooth Manager"
-sudo apt install blueman bluez
+sudo apt install -y blueman bluez
 
 echo "Installing Extrepo"
 sudo apt install -y extrepo
