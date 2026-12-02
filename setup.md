@@ -45,8 +45,6 @@ chmod +x alacritty/alacritty.sh
 ./alacritty/alacritty.sh
 ```
 
-> **Do this before installing a window manager**
-
 ## Install Boot Theme
 
 Run:
