@@ -52,7 +52,7 @@ pub fn authenticate_and_start(username: &str, password: &str, session_cmd: &[Str
                 ];
                 
                 Request::StartSession {
-                    cmd: session_cmd,
+                    cmd: session_cmd.to_vec(),
                     env,
                 }
                 .write_to(&mut stream)
