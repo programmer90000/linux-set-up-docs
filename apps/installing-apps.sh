@@ -237,8 +237,8 @@ sudo apt install -y strace
 echo "Installing fzf"
 sudo apt install -y fzf
 
-echo "Installing TigerVNC Viewer"
-sudo apt install -y tigervnc-viewer
+echo "Installing Virt Viewer"
+sudo apt install -y virt-viewer
 
 echo "Installing NodeJS"
 sudo apt install -y nodejs npm
