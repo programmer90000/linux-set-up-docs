@@ -17,9 +17,5 @@ virsh domdisplay <vm_name>
 
 To connect to a VM, run either:
 ```
-remote-viewer <vm_name>
-```
-or
-```
 remote-viewer spice://127.0.0.1:5900
 ```
