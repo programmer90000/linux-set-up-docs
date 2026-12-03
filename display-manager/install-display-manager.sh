@@ -43,6 +43,4 @@ sudo cp display-manager/lock-screen/splash_background.png "${LOCK_SCREEN_THEME_D
 sudo cp display-manager/lock-screen/profile-picture.png "${LOCK_SCREEN_THEME_DIR}/${CURRENT_USER}/"
 sudo chmod -R 755 "${LOCK_SCREEN_THEME_DIR}"
 sudo mkdir -p /etc/greetd/
-sudo mkdir -p /etc/polkit-1/rules.d
-sudo cp display-manager/lock-screen/rules.d/50-greetd-power.rules /etc/polkit-1/rules.d/50-greetd-power.rules
 sudo systemctl enable greetd
