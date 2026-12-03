@@ -40,7 +40,6 @@ sudo mkdir -p "${LOCK_SCREEN_THEME_DIR}/assets"
 sudo mkdir -p "${LOCK_SCREEN_THEME_DIR}/${CURRENT_USER}"
 sudo cp -r display-manager/lock-screen/assets/* "${LOCK_SCREEN_THEME_DIR}/assets/"
 sudo cp display-manager/lock-screen/splash_background.png "${LOCK_SCREEN_THEME_DIR}/"
-sudo cp display-manager/lock-screen/splash_background.png /usr/share/greetd/login-screen/splash_background.png
 sudo cp display-manager/lock-screen/profile-picture.png "${LOCK_SCREEN_THEME_DIR}/${CURRENT_USER}/"
 sudo chmod -R 755 "${LOCK_SCREEN_THEME_DIR}"
 sudo mkdir -p /etc/greetd/
