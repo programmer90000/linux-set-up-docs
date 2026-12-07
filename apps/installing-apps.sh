@@ -225,6 +225,9 @@ sudo apt install playerctl mpv-mpris
 echo "Installing Network Manager Applet"
 sudo apt install -y network-manager-applet
 
+echo "Installing ClamAV"
+sudo apt install clamav clamav-daemon clamav-freshclam
+
 echo "Installing ssh"
 sudo apt install -y ssh
 
