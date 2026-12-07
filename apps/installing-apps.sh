@@ -270,6 +270,9 @@ sudo apt install -y ripgrep
 echo "Installing tig"
 sudo apt install -y tig
 
+echo "Installing lf"
+sudo apt install lf
+
 echo "Installing Rust"
 sudo apt install -y rustc cargo
 
