@@ -5,11 +5,40 @@ use gtk::{glib, prelude::*};
 use std::{process::Command, time::Duration};
 
 #[derive(Clone, Default)]
+struct AppStream {
+    index: u32,
+    name: String,
+    mute: bool,
+}
+
+#[derive(Clone, Default)]
 struct PlayerStream {
     name: String,
     status: String,
     artist: String,
     title: String,
+    sink_index: Option<u32>,
+    mute: bool,
+}
+
+fn pactl_json(args: &[&str]) -> serde_json::Value {
+    Command::new("pactl").arg("--format=json").args(args).output().ok()
+        .and_then(|o| serde_json::from_slice(&o.stdout).ok()).unwrap_or_default()
+}
+
+fn get_app_streams() -> Vec<AppStream> {
+    let v = pactl_json(&["list", "sink-inputs"]);
+    v.as_array().cloned().unwrap_or_default().iter().filter_map(|d| {
+        let index = d["index"].as_u64()? as u32;
+        let props = d["properties"].as_object()?;
+        let name = props.get("application.name")
+            .or_else(|| props.get("media.name"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("Unknown")
+            .to_string();
+        let mute = d["mute"].as_bool().unwrap_or(false);
+        Some(AppStream { index, name, mute })
+    }).collect()
 }
 
 fn get_players() -> Vec<String> {
@@ -25,7 +54,7 @@ fn get_players() -> Vec<String> {
     }
 }
 
-fn get_player_info(name: &str) -> PlayerStream {
+fn get_player_info(name: &str, streams: &[AppStream]) -> PlayerStream {
     let status_output = Command::new("playerctl")
         .args(["-p", name, "status"])
         .output()
@@ -48,16 +77,25 @@ fn get_player_info(name: &str) -> PlayerStream {
     
     let title = if title.is_empty() { name.to_string() } else { title };
     
+    let matched_stream = streams.iter().find(|s| {
+        let app_lower = s.name.to_lowercase();
+        let player_lower = name.to_lowercase();
+        app_lower.contains(&player_lower) || player_lower.contains(&app_lower)
+    });
+    
     PlayerStream {
         name: name.to_string(),
         status,
         artist,
         title,
+        sink_index: matched_stream.map(|s| s.index),
+        mute: matched_stream.map_or(false, |s| s.mute),
     }
 }
 
 fn snapshot() -> Vec<PlayerStream> {
-    get_players().into_iter().map(|p| get_player_info(&p)).collect()
+    let streams = get_app_streams();
+    get_players().into_iter().map(|p| get_player_info(&p, &streams)).collect()
 }
 
 fn snapshots() -> async_channel::Receiver<Vec<PlayerStream>> {
@@ -110,10 +148,22 @@ impl PlayerSection {
             
             let p_name = player.name.clone();
             let is_playing = player.status == "Playing";
+            let is_muted = player.mute;
+            let sink_idx = player.sink_index;
             
             let pp_btn = gtk::Button::with_label(if is_playing { "⏸" } else { "▶" });
             pp_btn.add_css_class("flat");
             pp_btn.set_tooltip_text(Some("Play / Pause"));
+            
+            let mute_btn = gtk::Button::with_label(if is_muted { "🔇" } else { "🔊" });
+            mute_btn.add_css_class("flat");
+            if is_muted {
+                mute_btn.add_css_class("muted");
+            }
+            mute_btn.set_tooltip_text(Some("Mute / Unmute App Audio"));
+            
+            // Disable mute button if no matching audio stream is found yet
+            mute_btn.set_sensitive(sink_idx.is_some());
             
             let info_box = gtk::Box::new(gtk::Orientation::Vertical, 2);
             info_box.set_hexpand(true);
@@ -141,7 +191,14 @@ impl PlayerSection {
                 source::exec(&["playerctl", "-p", &name_clone, "play-pause"]);
             });
             
+            if let Some(idx) = sink_idx {
+                mute_btn.connect_clicked(move |_| {
+                    source::exec(&["pactl", "set-sink-input-mute", &idx.to_string(), "toggle"]);
+                });
+            }
+            
             row.append(&pp_btn);
+            row.append(&mute_btn);
             row.append(&info_box);
             
             self.root.append(&row);
