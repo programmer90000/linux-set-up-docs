@@ -249,6 +249,9 @@ sudo apt install -y nodejs npm
 echo "Installing TreeSitter CLI"
 sudo npm install -g tree-sitter-cli
 
+echo "Installing @ast-grep/cli"
+sudo npm install -g @ast-grep/cli
+
 echo "Installing Yad"
 sudo apt install -y yad
 
