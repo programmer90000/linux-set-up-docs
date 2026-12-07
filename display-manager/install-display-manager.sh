@@ -24,7 +24,7 @@ sudo cp display-manager/login-screen/splash_background.png "${LOGIN_SCREEN_THEME
 sudo cp display-manager/login-screen/profile-picture.png "${LOGIN_SCREEN_THEME_DIR}/${CURRENT_USER}/"
 sudo chmod -R 755 "${LOGIN_SCREEN_THEME_DIR}"
 sudo mkdir -p /etc/greetd/
-sudo cp display-manager/login-screen/config/wayfire-greeter.ini /etc/greetd/wayfire-greeter.ini
+sudo cp display-manager/login-screen/config/sway-greeter.ini /etc/greetd/sway-greeter.ini
 sudo cp display-manager/login-screen/config/config.toml /etc/greetd/config.toml
 sudo mkdir -p /etc/polkit-1/rules.d
 sudo cp display-manager/login-screen/rules.d/50-greetd-power.rules /etc/polkit-1/rules.d/50-greetd-power.rules
