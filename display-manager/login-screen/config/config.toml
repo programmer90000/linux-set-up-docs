@@ -2,5 +2,5 @@
 vt = 1
 
 [default_session]
-command = "wayfire -c /etc/greetd/wayfire-greeter.ini"
+command = "sway --config /etc/greetd/sway-greeter.ini"
 user = "_greetd"

@@ -75,7 +75,7 @@ fn load_css() {
 
 fn main() {
     let app = Application::builder()
-        .application_id("org.wayfire.greetd.login")
+        .application_id("org.sway.greetd.login")
         .build();
 
     app.connect_activate(build_ui);
@@ -519,7 +519,7 @@ fn build_ui(app: &Application) {
             pw_entry.set_sensitive(false);
             err_lbl.set_visible(false);
 
-            let session_cmd = vec!["dbus-run-session".to_string(), "wayfire".to_string(), "-c".to_string(), format!("/home/{}/.config/wayfire/wayfire.ini", username)];
+            let session_cmd = vec!["dbus-run-session".to_string(), "sway".to_string()];
             match greetd::authenticate_and_start(&username, &password, &session_cmd) {
                 Ok(()) => {
                     app_clone.quit();
