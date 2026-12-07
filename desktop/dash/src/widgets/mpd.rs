@@ -231,7 +231,7 @@ impl PlayerSection {
             info_box.append(&sub_lbl);
             
             // Volume Scale Slider
-            let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 150.0, 1.0);
+            let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
             scale.set_size_request(120, -1);
             scale.set_value(player.vol as f64);
             scale.set_draw_value(true);
