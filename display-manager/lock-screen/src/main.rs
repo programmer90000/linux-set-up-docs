@@ -75,7 +75,7 @@ fn load_css() {
 
 fn main() {
     let app = Application::builder()
-        .application_id("org.wayfire.greetd.lockscreen")
+        .application_id("org.sway.greetd.lockscreen")
         .build();
 
     app.connect_activate(build_ui);
