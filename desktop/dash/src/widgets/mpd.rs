@@ -97,23 +97,29 @@ fn snapshot() -> Vec<PlayerStream> {
     let streams = get_app_streams();
     let players = get_players();
     
-    streams.into_iter().map(|stream| {
-        
+    let mut result = Vec::new();
+    let mut matched_players = std::collections::HashSet::new();
+    
+    for stream in streams {
         let matched_player = players.iter().find(|p| {
             let app_lower = stream.name.to_lowercase();
             let player_lower = p.to_lowercase();
             app_lower.contains(&player_lower) || player_lower.contains(&app_lower)
         });
         
+        if let Some(p) = matched_player {
+            matched_players.insert(p.clone());
+        }
+        
         let player_name = matched_player.unwrap_or(&stream.name).clone();
         
-        let (status, artist, title) = if matched_player.is_some() {
-            fetch_metadata_for_player(&player_name)
+        let (status, artist, title) = if let Some(p) = matched_player {
+            fetch_metadata_for_player(p)
         } else {
             ("Playing".into(), "".into(), stream.name.clone())
         };
         
-        PlayerStream {
+        result.push(PlayerStream {
             name: player_name,
             status,
             artist,
@@ -121,8 +127,25 @@ fn snapshot() -> Vec<PlayerStream> {
             sink_index: Some(stream.index),
             vol: stream.vol,
             mute: stream.mute,
+        });
+    }
+    
+    for player in players {
+        if !matched_players.contains(&player) {
+            let (status, artist, title) = fetch_metadata_for_player(&player);
+            result.push(PlayerStream {
+                name: player.clone(),
+                status: if status.is_empty() { "Stopped".into() } else { status },
+                artist,
+                title,
+                sink_index: None,
+                vol: 100,
+                mute: false,
+            });
         }
-    }).collect()
+    }
+    
+    result
 }
 
 fn fetch_metadata_for_player(name: &str) -> (String, String, String) {
