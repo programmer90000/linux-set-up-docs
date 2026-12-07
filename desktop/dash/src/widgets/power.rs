@@ -12,6 +12,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         vec![
             item("Lock", "lock-screen"),
             item("Suspend", "systemctl suspend"),
+            item("Hibernate", "systemctl hibernate"),
             item("Reboot", "systemctl reboot"),
             item("Power off", "systemctl poweroff"),
         ]
