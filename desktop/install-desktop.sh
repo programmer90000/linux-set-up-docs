@@ -1,7 +1,7 @@
 #!/bin/bash
 
 sudo apt update
-sudo apt install -y sway
+sudo apt install --no-install-recommends -y sway
 sudo apt install -y swaybg
 sudo cp desktop/desktop-wallpaper.png /usr/share/pixmaps/
 mkdir -p ~/.config/sway/
