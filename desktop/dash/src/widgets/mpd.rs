@@ -111,17 +111,9 @@ impl PlayerSection {
             let p_name = player.name.clone();
             let is_playing = player.status == "Playing";
             
-            let prev_btn = gtk::Button::with_label("⏮");
-            prev_btn.add_css_class("flat");
-            prev_btn.set_tooltip_text(Some("Previous track"));
-            
             let pp_btn = gtk::Button::with_label(if is_playing { "⏸" } else { "▶" });
             pp_btn.add_css_class("flat");
             pp_btn.set_tooltip_text(Some("Play / Pause"));
-            
-            let next_btn = gtk::Button::with_label("⏭");
-            next_btn.add_css_class("flat");
-            next_btn.set_tooltip_text(Some("Next track"));
             
             let info_box = gtk::Box::new(gtk::Orientation::Vertical, 2);
             info_box.set_hexpand(true);
@@ -145,23 +137,11 @@ impl PlayerSection {
             info_box.append(&sub_lbl);
             
             let name_clone = p_name.clone();
-            prev_btn.connect_clicked(move |_| {
-                source::exec(&["playerctl", "-p", &name_clone, "previous"]);
-            });
-            
-            let name_clone = p_name.clone();
             pp_btn.connect_clicked(move |_| {
                 source::exec(&["playerctl", "-p", &name_clone, "play-pause"]);
             });
             
-            let name_clone = p_name.clone();
-            next_btn.connect_clicked(move |_| {
-                source::exec(&["playerctl", "-p", &name_clone, "next"]);
-            });
-            
-            row.append(&prev_btn);
             row.append(&pp_btn);
-            row.append(&next_btn);
             row.append(&info_box);
             
             self.root.append(&row);
