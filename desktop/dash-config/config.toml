@@ -38,6 +38,9 @@ type = "wheeltani"
 icon = "🖱"
 show_on_dash = "noempty"
 
+[widget.mpd]
+show_on_dash = "noempty"
+
 [widget.power]
 items = [
     { label = "Suspend",   command = "systemctl suspend" },
