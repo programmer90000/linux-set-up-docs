@@ -2,7 +2,10 @@ use super::{menu_button, tag, Ctx};
 use crate::source;
 use gtk4 as gtk;
 use gtk::{glib, prelude::*};
-use std::{process::Command, time::Duration};
+use std::{
+    io::{BufRead, BufReader},
+    process::{Command, Stdio},
+};
 
 #[derive(Clone, Default)]
 struct AppStream {
@@ -48,40 +51,30 @@ fn get_app_streams() -> Vec<AppStream> {
 }
 
 fn get_players() -> Vec<String> {
-    let output = Command::new("playerctl").arg("--list-all").output().ok();
-    if let Some(o) = output {
+    Command::new("playerctl").arg("--list-all").output().ok().map(|o| {
         String::from_utf8_lossy(&o.stdout)
             .lines()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect()
-    } else {
-        Vec::new()
-    }
+    }).unwrap_or_default()
 }
 
 fn get_player_info(name: &str, streams: &[AppStream]) -> PlayerStream {
-    let status_output = Command::new("playerctl")
-        .args(["-p", name, "status"])
-        .output()
-        .ok();
-    let status = status_output
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_else(|| "Stopped".into());
-    
     let meta_output = Command::new("playerctl")
-        .args(["-p", name, "metadata", "--format", "{{artist}}|{{title}}"])
+        .args(["-p", name, "metadata", "--format", "{{status}}|{{artist}}|{{title}}"])
         .output()
         .ok();
     let meta_str = meta_output
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_default();
     
-    let mut parts = meta_str.splitn(2, '|');
+    let mut parts = meta_str.splitn(3, '|');
+    let status = parts.next().unwrap_or("Stopped").trim().to_string();
     let artist = parts.next().unwrap_or("").trim().to_string();
-    let title = parts.next().unwrap_or("").trim().to_string();
+    let raw_title = parts.next().unwrap_or("").trim().to_string();
     
-    let title = if title.is_empty() { name.to_string() } else { title };
+    let title = if raw_title.is_empty() { name.to_string() } else { raw_title };
     
     let matched_stream = streams.iter().find(|s| {
         let app_lower = s.name.to_lowercase();
@@ -91,7 +84,7 @@ fn get_player_info(name: &str, streams: &[AppStream]) -> PlayerStream {
     
     PlayerStream {
         name: name.to_string(),
-        status,
+        status: if status.is_empty() { "Stopped".into() } else { status },
         artist,
         title,
         sink_index: matched_stream.map(|s| s.index),
@@ -107,13 +100,57 @@ fn snapshot() -> Vec<PlayerStream> {
 
 fn snapshots() -> async_channel::Receiver<Vec<PlayerStream>> {
     let (tx, rx) = async_channel::unbounded();
+    let (trigger_tx, trigger_rx) = async_channel::unbounded::<()>();
+    
+    let t_player = trigger_tx.clone();
     std::thread::spawn(move || {
-        loop {
-            let snap = snapshot();
-            if tx.send_blocking(snap).is_err() {
+        if let Ok(mut child) = Command::new("playerctl")
+            .args([
+                "--all-players",
+                "metadata",
+                "--format",
+                "{{playerName}}:{{status}}:{{title}}",
+                "--follow",
+            ])
+            .stdout(Stdio::piped())
+            .spawn()
+        {
+            if let Some(stdout) = child.stdout.take() {
+                for _ in BufReader::new(stdout).lines().flatten() {
+                    if t_player.send_blocking(()).is_err() {
+                        break;
+                    }
+                }
+            }
+            let _ = child.wait();
+        }
+    });
+    
+    let t_audio = trigger_tx.clone();
+    std::thread::spawn(move || {
+        if let Ok(mut child) = Command::new("pactl")
+            .arg("subscribe")
+            .stdout(Stdio::piped())
+            .spawn()
+        {
+            if let Some(stdout) = child.stdout.take() {
+                for line in BufReader::new(stdout).lines().flatten() {
+                    if line.contains("sink-input") && t_audio.send_blocking(()).is_err() {
+                        break;
+                    }
+                }
+            }
+            let _ = child.wait();
+        }
+    });
+    
+    std::thread::spawn(move || {
+        let _ = tx.send_blocking(snapshot());
+        while trigger_rx.recv_blocking().is_ok() {
+            while trigger_rx.try_recv().is_ok() {}
+            if tx.send_blocking(snapshot()).is_err() {
                 break;
             }
-            std::thread::sleep(Duration::from_secs(1));
         }
     });
     rx
@@ -201,13 +238,23 @@ impl PlayerSection {
             scale.set_sensitive(sink_idx.is_some());
             
             let name_clone = p_name.clone();
-            pp_btn.connect_clicked(move |_| {
+            pp_btn.connect_clicked(move |btn| {
+                let currently_playing = btn.label().as_deref() == Some("⏸");
+                btn.set_label(if currently_playing { "▶" } else { "⏸" });
                 source::exec(&["playerctl", "-p", &name_clone, "play-pause"]);
             });
             
             if let Some(idx) = sink_idx {
                 let idx_mute = idx;
-                mute_btn.connect_clicked(move |_| {
+                mute_btn.connect_clicked(move |btn| {
+                    let currently_muted = btn.label().as_deref() == Some("🔇");
+                    if currently_muted {
+                        btn.set_label("🔊");
+                        btn.remove_css_class("muted");
+                    } else {
+                        btn.set_label("🔇");
+                        btn.add_css_class("muted");
+                    }
                     source::exec(&["pactl", "set-sink-input-mute", &idx_mute.to_string(), "toggle"]);
                 });
                 
