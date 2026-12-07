@@ -166,7 +166,7 @@ fn fetch_metadata_for_player(name: &str) -> (String, String, String) {
     (if status.is_empty() { "Playing".into() } else { status }, artist, title)
 }
 
-fn snapshots() -> async_channel::Receiver<Vec<PlayerStream>> {
+fn snapshots() -> async_channel::Receiver<Option<Vec<PlayerStream>>> {
     let (tx, rx) = async_channel::unbounded();
     let (trigger_tx, trigger_rx) = async_channel::unbounded::<()>();
     
@@ -213,10 +213,14 @@ fn snapshots() -> async_channel::Receiver<Vec<PlayerStream>> {
     });
     
     std::thread::spawn(move || {
-        let _ = tx.send_blocking(snapshot());
+        let snap = snapshot();
+        let initial_msg = if snap.is_empty() { None } else { Some(snap) };
+        let _ = tx.send_blocking(initial_msg);
         while trigger_rx.recv_blocking().is_ok() {
             while trigger_rx.try_recv().is_ok() {}
-            if tx.send_blocking(snapshot()).is_err() {
+            let snap = snapshot();
+            let msg = if snap.is_empty() { None } else { Some(snap) };
+            if tx.send_blocking(msg).is_err() {
                 break;
             }
         }
@@ -359,31 +363,55 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     mb.set_label(&base_icon);
     tag(&mb, "media");
     
+    let initial_snap = snapshot();
+    if initial_snap.is_empty() {
+        mb.set_visible(false);
+    } else {
+        players_section.update(&initial_snap);
+        if let Some(p) = initial_snap.iter().find(|p| p.status == "Playing").or_else(|| initial_snap.first()) {
+            let display_text = if !p.title.is_empty() {
+                if p.artist.is_empty() { p.title.clone() } else { format!("{} - {}", p.artist, p.title) }
+            } else {
+                p.name.clone()
+            };
+            mb.set_label(&format!("♫ {}", display_text));
+        }
+    }
+    
     let rx = snapshots();
     let mbc = mb.clone();
     
     glib::spawn_future_local(async move {
-        while let Ok(players) = rx.recv().await {
-            players_section.update(&players);
-            
-            let active_player = players
-                .iter()
-                .find(|p| p.status == "Playing")
-                .or_else(|| players.first());
-            
-            if let Some(p) = active_player {
-                let display_text = if !p.title.is_empty() {
-                    if p.artist.is_empty() {
-                        p.title.clone()
+        while let Ok(maybe_players) = rx.recv().await {
+            match maybe_players {
+                Some(players) => {
+                    players_section.update(&players);
+                    mbc.set_visible(true);
+                    
+                    let active_player = players
+                        .iter()
+                        .find(|p| p.status == "Playing")
+                        .or_else(|| players.first());
+                    
+                    if let Some(p) = active_player {
+                        let display_text = if !p.title.is_empty() {
+                            if p.artist.is_empty() {
+                                p.title.clone()
+                            } else {
+                                format!("{} - {}", p.artist, p.title)
+                            }
+                        } else {
+                            p.name.clone()
+                        };
+                        mbc.set_label(&format!("♫ {}", display_text));
                     } else {
-                        format!("{} - {}", p.artist, p.title)
+                        mbc.set_label(&base_icon);
                     }
-                } else {
-                    p.name.clone()
-                };
-                mbc.set_label(&format!("♫ {}", display_text));
-            } else {
-                mbc.set_label(&base_icon);
+                }
+                None => {
+                    players_section.update(&[]);
+                    mbc.set_visible(false);
+                }
             }
         }
     });
