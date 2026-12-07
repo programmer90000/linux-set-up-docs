@@ -1,12 +1,5 @@
 #!/bin/bash
 
-sudo apt update
-sudo apt install -y wayfire
-sudo apt install -y swaybg
-sudo cp desktop/desktop-wallpaper.png /usr/share/pixmaps/
-mkdir -p ~/.config/wayfire/
-cp desktop/wayfire/wayfire.ini ~/.config/wayfire/wayfire.ini
-
 sudo apt install -y build-essential meson ninja-build git libgtk-4-dev guile-3.0-dev libgtk4-layer-shell-dev pkg-config
 
 cd desktop/window-switcher/
@@ -38,6 +31,7 @@ cp desktop/desktop-files/hard-info-2.desktop ~/Desktop/
 
 mkdir -p ~/.config/desktop-files/
 cp desktop/desktop-files/* ~/.config/desktop-files/
+
 sudo apt install -y build-essential cmake meson ninja-build pkg-config libgtk-3-dev libgdk-pixbuf-2.0-dev libcairo2-dev libglib2.0-dev libwayland-dev libgtk-layer-shell-dev libxkbregistry-dev libgtkmm-3.0-dev libjson-c-dev nlohmann-json3-dev libpulse-dev libasound2-dev libpipewire-0.3-dev python3-docutils
 cd desktop/app-launcher/
 meson setup builddir -Dbuildtype=release
@@ -76,6 +70,3 @@ systemctl --user daemon-reload
 systemctl --user enable --now wayland-wheeltani
 sudo usermod -aG input $USER
 newgrp input
-
-mkdir -p ~/.config/wayfire/
-cp desktop/scripts/* ~/.config/wayfire/
