@@ -8,6 +8,7 @@ use std::{process::Command, time::Duration};
 struct AppStream {
     index: u32,
     name: String,
+    vol: u32,
     mute: bool,
 }
 
@@ -18,6 +19,7 @@ struct PlayerStream {
     artist: String,
     title: String,
     sink_index: Option<u32>,
+    vol: u32,
     mute: bool,
 }
 
@@ -36,8 +38,12 @@ fn get_app_streams() -> Vec<AppStream> {
             .and_then(|v| v.as_str())
             .unwrap_or("Unknown")
             .to_string();
+            
+        let vol = d["volume"].as_object()?.values().next()?["value_percent"]
+            .as_str()?.trim_end_matches('%').parse().ok().unwrap_or(100);
+            
         let mute = d["mute"].as_bool().unwrap_or(false);
-        Some(AppStream { index, name, mute })
+        Some(AppStream { index, name, vol, mute })
     }).collect()
 }
 
@@ -89,6 +95,7 @@ fn get_player_info(name: &str, streams: &[AppStream]) -> PlayerStream {
         artist,
         title,
         sink_index: matched_stream.map(|s| s.index),
+        vol: matched_stream.map_or(100, |s| s.vol),
         mute: matched_stream.map_or(false, |s| s.mute),
     }
 }
@@ -186,20 +193,35 @@ impl PlayerSection {
             info_box.append(&title_lbl);
             info_box.append(&sub_lbl);
             
+            // Volume Scale Slider
+            let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 150.0, 1.0);
+            scale.set_size_request(120, -1);
+            scale.set_value(player.vol as f64);
+            scale.set_draw_value(true);
+            scale.set_sensitive(sink_idx.is_some());
+            
             let name_clone = p_name.clone();
             pp_btn.connect_clicked(move |_| {
                 source::exec(&["playerctl", "-p", &name_clone, "play-pause"]);
             });
             
             if let Some(idx) = sink_idx {
+                let idx_mute = idx;
                 mute_btn.connect_clicked(move |_| {
-                    source::exec(&["pactl", "set-sink-input-mute", &idx.to_string(), "toggle"]);
+                    source::exec(&["pactl", "set-sink-input-mute", &idx_mute.to_string(), "toggle"]);
+                });
+                
+                let idx_vol = idx;
+                scale.connect_value_changed(move |s| {
+                    let v = s.value() as u32;
+                    source::exec(&["pactl", "set-sink-input-volume", &idx_vol.to_string(), &format!("{v}%")]);
                 });
             }
             
             row.append(&pp_btn);
             row.append(&mute_btn);
             row.append(&info_box);
+            row.append(&scale);
             
             self.root.append(&row);
         }
