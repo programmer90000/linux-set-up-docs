@@ -3,3 +3,8 @@ exec swaybg -i /usr/share/pixmaps/desktop-wallpaper.png -m fill
 exec dash
 exec icons
 exec dunst
+
+# Input
+input * {
+    xkb_layout "gb,ara"
+}
