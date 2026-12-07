@@ -95,7 +95,52 @@ fn get_player_info(name: &str, streams: &[AppStream]) -> PlayerStream {
 
 fn snapshot() -> Vec<PlayerStream> {
     let streams = get_app_streams();
-    get_players().into_iter().map(|p| get_player_info(&p, &streams)).collect()
+    let players = get_players();
+    
+    streams.into_iter().map(|stream| {
+        
+        let matched_player = players.iter().find(|p| {
+            let app_lower = stream.name.to_lowercase();
+            let player_lower = p.to_lowercase();
+            app_lower.contains(&player_lower) || player_lower.contains(&app_lower)
+        });
+        
+        let player_name = matched_player.unwrap_or(&stream.name).clone();
+        
+        let (status, artist, title) = if matched_player.is_some() {
+            fetch_metadata_for_player(&player_name)
+        } else {
+            ("Playing".into(), "".into(), stream.name.clone())
+        };
+        
+        PlayerStream {
+            name: player_name,
+            status,
+            artist,
+            title,
+            sink_index: Some(stream.index),
+            vol: stream.vol,
+            mute: stream.mute,
+        }
+    }).collect()
+}
+
+fn fetch_metadata_for_player(name: &str) -> (String, String, String) {
+    let meta_output = Command::new("playerctl")
+        .args(["-p", name, "metadata", "--format", "{{status}}|{{artist}}|{{title}}"])
+        .output()
+        .ok();
+    let meta_str = meta_output
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
+    
+    let mut parts = meta_str.splitn(3, '|');
+    let status = parts.next().unwrap_or("Playing").trim().to_string();
+    let artist = parts.next().unwrap_or("").trim().to_string();
+    let raw_title = parts.next().unwrap_or("").trim().to_string();
+    let title = if raw_title.is_empty() { name.to_string() } else { raw_title };
+    
+    (if status.is_empty() { "Playing".into() } else { status }, artist, title)
 }
 
 fn snapshots() -> async_channel::Receiver<Vec<PlayerStream>> {
