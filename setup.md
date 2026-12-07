@@ -77,11 +77,11 @@ chmod +x display-manager/install-display-manager.sh
 ./display-manager/install-display-manager.sh
 ```
 
-## Start Wayfire
+## Start Sway
 
 Run:
 ```
-wayfire
+sway
 ```
 
 ## Connect to Git accounts
