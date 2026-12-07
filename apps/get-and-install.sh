@@ -25,8 +25,8 @@ validate_source() {
         return 1
     fi
     
-    if [[ ! -x "$expanded_source" ]]; then
-        echo "Error: File is not executable." >&2
+    if [[ ! -x "$expanded_source" && "$expanded_source" != *.deb && "$expanded_source" != *.zip ]]; then
+        echo "Error: File is not executable or a valid package/archive." >&2
         return 1
     fi
     
@@ -38,14 +38,14 @@ get_source() {
     local app_name="$1"
     local download_source
     
-    read -p "Enter source for $app_name (URL or local executable file path): " download_source
+    read -p "Enter source for $app_name (URL or local file path): " download_source
     
     while true; do
         download_source=$(echo "$download_source" | xargs)
         
         if [[ -z "$download_source" ]]; then
             echo "Error: No input provided." >&2
-            read -p "Please enter a valid URL or executable file path: " download_source
+            read -p "Please enter a valid URL or file path: " download_source
             continue
         fi
         
@@ -60,17 +60,17 @@ get_source() {
                 return 0
             elif [[ "$source_type" == "FILE" ]]; then
                 expanded_source="${download_source/#\~/$HOME}"
-                echo "Executable file found: $expanded_source" >&2
+                echo "File found: $expanded_source" >&2
                 echo "$expanded_source"
                 return 0
             fi
         else
-            echo "Invalid input: '$download_source' is not a valid URL or existing executable file." >&2
+            echo "Invalid input: '$download_source' is not a valid URL or existing file." >&2
             echo "Requirements for local files:" >&2
             echo "    - File must exist" >&2
-            echo "    - File must have execute permissions (chmod +x)" >&2
+            echo "    - File must be executable, a .deb package, or a .zip archive and have execute permissions (chmod +x)" >&2
             echo "" >&2
-            read -p "Please enter a valid URL or executable file path: " download_source
+            read -p "Please enter a valid URL or file path: " download_source
         fi
     done
 }
@@ -172,6 +172,24 @@ install_localsend() {
     fi
 }
 
+install_android_command_line_tools() {
+    local source
+    source=$(get_source "Android CLT")
+    
+    sudo apt update
+    sudo apt install -y default-jdk unzip
+    
+    local temp_extract_dir
+    temp_extract_dir=$(mktemp -d)
+    
+    mkdir -p ~/.config/Android/Sdk/cmdline-tools/latest
+    unzip -q "$source" -d "$temp_extract_dir"
+    cp -r "$temp_extract_dir/cmdline-tools/*" ~/.config/Android/Sdk/cmdline-tools/latest/ 2>/dev/null || cp -r "$temp_extract_dir/cmdline-tools/." ~/.config/Android/Sdk/cmdline-tools/latest/
+    rm -rf "$temp_extract_dir"
+    
+    echo "Android CLT has been successfully installed!"
+}
+
 read -p "What would you like to install? " install_target
 
 install_target=$(echo "$install_target" | xargs)
@@ -182,6 +200,8 @@ elif [[ "$install_target" == "Sniffnet" || "$install_target" == "sniffnet" ]]; t
     install_sniffnet
 elif [[ "$install_target" == "LocalSend" || "$install_target" == "localsend" ]]; then
     install_localsend
+elif [[ "$install_target" == "Android Command Line Tools" || "$install_target" == "android command line tools" ]]; then
+    install_android_command_line_tools
 else
     echo "You entered an invalid app name to install"
     exit 1
