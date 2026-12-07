@@ -368,14 +368,6 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         mb.set_visible(false);
     } else {
         players_section.update(&initial_snap);
-        if let Some(p) = initial_snap.iter().find(|p| p.status == "Playing").or_else(|| initial_snap.first()) {
-            let display_text = if !p.title.is_empty() {
-                if p.artist.is_empty() { p.title.clone() } else { format!("{} - {}", p.artist, p.title) }
-            } else {
-                p.name.clone()
-            };
-            mb.set_label(&format!("♫ {}", display_text));
-        }
     }
     
     let rx = snapshots();
@@ -387,26 +379,6 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
                 Some(players) => {
                     players_section.update(&players);
                     mbc.set_visible(true);
-                    
-                    let active_player = players
-                        .iter()
-                        .find(|p| p.status == "Playing")
-                        .or_else(|| players.first());
-                    
-                    if let Some(p) = active_player {
-                        let display_text = if !p.title.is_empty() {
-                            if p.artist.is_empty() {
-                                p.title.clone()
-                            } else {
-                                format!("{} - {}", p.artist, p.title)
-                            }
-                        } else {
-                            p.name.clone()
-                        };
-                        mbc.set_label(&format!("♫ {}", display_text));
-                    } else {
-                        mbc.set_label(&base_icon);
-                    }
                 }
                 None => {
                     players_section.update(&[]);
