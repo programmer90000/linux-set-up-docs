@@ -1,5 +1,13 @@
 #!/bin/bash
 
+sudo apt update
+sudo apt install -y sway
+sudo apt install -y swaybg
+sudo cp desktop/desktop-wallpaper.png /usr/share/pixmaps/
+mkdir -p ~/.config/sway/
+cp desktop/sway/config ~/.config/sway/config
+cp desktop/scripts/* ~/.config/sway/
+
 sudo apt install -y build-essential meson ninja-build git libgtk-4-dev guile-3.0-dev libgtk4-layer-shell-dev pkg-config
 
 cd desktop/window-switcher/
