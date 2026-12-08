@@ -340,3 +340,7 @@ cargo build --release
 cd ../repgrep/
 echo "Installing repgrep"
 cargo build --release
+
+cd ../serpl/
+rustup override set 1.89.0
+cargo build --release
