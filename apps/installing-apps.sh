@@ -280,7 +280,8 @@ echo "Installing lf"
 sudo apt install lf
 
 echo "Installing Rust"
-sudo apt install -y rustc cargo
+sudo apt install -y rustup
+rustup default stable
 
 echo "Installing Go"
 sudo apt install -y golang
