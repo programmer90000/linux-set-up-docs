@@ -344,3 +344,7 @@ cargo build --release
 cd ../serpl/
 rustup override set 1.89.0
 cargo build --release
+
+cd ../swpui/
+rustup override set 1.94.1
+cargo build --release
