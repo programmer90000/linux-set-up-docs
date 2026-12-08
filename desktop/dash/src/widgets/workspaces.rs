@@ -1,7 +1,7 @@
 use super::{tag, Ctx};
 use gtk4 as gtk;
 use gtk::{glib, prelude::*};
-use swayipc::{Connection, EventStream, Subscribe};
+use swayipc::{Connection, EventType};
 use std::time::Duration;
 
 fn query_workspaces() -> Option<(u64, u64)> {
@@ -36,8 +36,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
             let _ = tx.send_blocking((cur, total));
         }
         
-        if let Ok(mut event_stream) = EventStream::new() {
-            if event_stream.subscribe(&[Subscribe::Workspace]).is_ok() {
+        if let Ok(conn) = Connection::new() {
+            if let Ok(event_stream) = conn.subscribe([EventType::Workspace]) {
                 for event in event_stream {
                     if event.is_ok() {
                         if let Some((cur, total)) = query_workspaces() {
