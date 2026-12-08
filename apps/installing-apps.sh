@@ -328,9 +328,11 @@ echo "Installing igrep"
 cd apps/apps/igrep/
 cargo build --release
 
+cd ../pkgtop/
 echo "Installing pkgtop"
 go build -o pkgtop ./cmd
 
+cd ../pik/
 echo "Installing pik"
 rustup override set 1.96
 cargo build --release
