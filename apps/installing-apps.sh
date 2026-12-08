@@ -282,6 +282,9 @@ sudo apt install lf
 echo "Installing Rust"
 sudo apt install -y rustc cargo
 
+echo "Installing Go"
+sudo apt install -y golang
+
 echo "Installing Blueman Bluetooth Manager"
 sudo apt install -y blueman bluez
 
@@ -323,3 +326,6 @@ sudo gtk-update-icon-cache -f -t /usr/share/icons/hicolor
 echo "Installing igrep"
 cd apps/apps/igrep/
 cargo build --release
+
+echo "Installing pkgtop"
+go build -o pkgtop ./cmd
