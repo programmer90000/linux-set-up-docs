@@ -336,3 +336,7 @@ cd ../pik/
 echo "Installing pik"
 rustup override set 1.96
 cargo build --release
+
+cd ../repgrep/
+echo "Installing repgrep"
+cargo build --release
