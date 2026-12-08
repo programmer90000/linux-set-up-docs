@@ -330,3 +330,7 @@ cargo build --release
 
 echo "Installing pkgtop"
 go build -o pkgtop ./cmd
+
+echo "Installing pik"
+rustup override set 1.96
+cargo build --release
