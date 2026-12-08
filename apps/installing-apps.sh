@@ -319,3 +319,7 @@ sudo apt install -y man-db manpages manpages-dev
 
 echo "Updating system icon cache"
 sudo gtk-update-icon-cache -f -t /usr/share/icons/hicolor
+
+echo "Installing igrep"
+cd apps/apps/igrep/
+cargo build --release
