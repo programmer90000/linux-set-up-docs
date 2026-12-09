@@ -1,2 +1,3 @@
 include ~/.config/sway/conf.d/autostart.conf
 include ~/.config/sway/conf.d/input.conf
+include ~/.config/sway/conf.d/settings.conf

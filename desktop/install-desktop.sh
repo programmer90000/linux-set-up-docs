@@ -8,6 +8,7 @@ mkdir -p ~/.config/sway/conf.d/
 cp desktop/sway/config ~/.config/sway/config
 cp desktop/sway/conf.d/autostart.conf ~/.config/sway/conf.d/
 cp desktop/sway/conf.d/input.conf ~/.config/sway/conf.d/
+cp desktop/sway/conf.d/settings.conf ~/.config/sway/conf.d/
 mkdir -p ~/.config/sway/scripts/
 cp desktop/scripts/* ~/.config/sway/scripts/
 
