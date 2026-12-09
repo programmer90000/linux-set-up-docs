@@ -4,8 +4,10 @@ sudo apt update
 sudo apt install --no-install-recommends -y sway
 sudo apt install -y swaybg
 sudo cp desktop/desktop-wallpaper.png /usr/share/pixmaps/
-mkdir -p ~/.config/sway/
+mkdir -p ~/.config/sway/conf.d/
 cp desktop/sway/config ~/.config/sway/config
+cp desktop/sway/conf.d/autostart.conf ~/.config/sway/conf.d/
+cp desktop/sway/conf.d/input.conf ~/.config/sway/conf.d/
 cp desktop/scripts/* ~/.config/sway/
 
 sudo apt install -y build-essential meson ninja-build git libgtk-4-dev guile-3.0-dev libgtk4-layer-shell-dev pkg-config

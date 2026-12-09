@@ -1,10 +1,2 @@
-# Autostart
-exec swaybg -i /usr/share/pixmaps/desktop-wallpaper.png -m fill
-exec dash
-exec icons
-exec dunst
-
-# Input
-input * {
-    xkb_layout "gb,ara"
-}
+include ~/.config/sway/conf.d/autostart.conf
+include ~/.config/sway/conf.d/input.conf
