@@ -28,6 +28,8 @@
 | `swaymsg move [container/window] [to] output <name-or-id>/current` | Move a window to a monitor |
 | `swaymsg move [container/window] [to] output up/right/down/left` | Move a window to a monitor |
 | `swaymsg move [container/window] [to] scratchpad` | Move a window to the scratchpad |
+| `swaymsg for_window [criteria] move [container/window] to workspace [workspace] | Move any new windows matching a criteria to a workspace |
+| `for_window [criteria] move [container/ window] to output [output]` | Move any new windows matching a criteria to a monitor |
 | `swaymsg move workspace to [output] <name-or-id>/current` | Move the active workspace to the specified monitor |
 | `swaymsg move workspace to [output] up/right/down/left` | Move the active workspace to the specified monitor |
 | `swaymsg reload` | Reload Sway config files |
