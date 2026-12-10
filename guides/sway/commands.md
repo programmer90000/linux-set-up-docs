@@ -44,3 +44,12 @@
 | `nop` | Disable a shortcut |
 | `exec <command>` | Autostart command |
 | `exec_always <command>` | Autostart command which is run again after reload |
+
+Set the title format of a window - `swaymsg title_format <format>` - The following formats may be used:
+| Format | Description |
+|---------|-------------|
+| `%title` | The title supplied by the window |
+| `%app_id` | The wayland app ID (applicable to wayland windows only) |
+| `%class` | The X11 classname (applicable to xwayland windows only) |
+| `%instance` | The X11 instance (applicable to xwayland windows only) |
+| `%shell` | The protocol the window is using (typically xwayland or xdg_shell) |
