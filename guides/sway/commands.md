@@ -20,6 +20,9 @@
 | `swaymsg move absolute position <pos_x> [px/ppt] <pos_y> [px/ppt]` | Move a floating window to an absolute position |
 | `swaymsg move [absolute] position center` | Move a floating window to the center If `absolute` is used, it is moved to the center of all outputs |
 | `swaymsg move position cursor/mouse/pointer` | Move a floating window to be centered on the cursor |
+| `floating_maximum_size` | Sets the maximum pixel dimensions a floating window can reach |
+| `floating_minimum_size` | Sets the smallest pixel dimensions a floating window can shrink to | 
+| `floating_modifier` | Defines which modifier key lets you manipulate floating windows with the mouse |
 | `swaymsg move [container/window] [to] mark <mark>` | Move a window to the specified mark |
 | `swaymsg move [--no-auto-back-and-forth] [container/window] [to] workspace [number] <name>` | Move a window to a workspace |
 | `swaymsg move [container/window] [to] workspace prev/next/current` | Move a window to a workspace. If no workspaces exist, move to the next monitor |
@@ -42,6 +45,9 @@
 | `swaymsg swap container with id/con_id/mark <arg>` | Swap the location of the current window with a different window |
 | `swaymsg split vertical/horizontal/none/toggle` | Specify how to split windows before opening a window |
 | `swaymsg shortcuts_inhibitor enable/disable` | Enable/ Disable windows capturing keyboard shortcuts instead of Sway. This is commonly used for VMs and Remote Desktop |
+| focus_follows_mouse yes/no/always | Controls whether moving the mouse cursor over a window automatically gives it focus |
+| focus_on_window_activation smart/urgent/focus/none | Controls what happens when an existing window or client asks Sway to activate/focus it `
+| focus_wrapping yes/no/force/workspace | Controls what happens when you run a directional focus command and reach the edge of a container or workspace |
 | `scratchpad show` | Show windows from the scratchpad |
 | `nop` | Disable a shortcut |
 | `exec <command>` | Autostart command |
