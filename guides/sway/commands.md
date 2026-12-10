@@ -1,0 +1,46 @@
+| Command | Description |
+|---------|-------------|
+| `swaymsg exit` | Exit Sway |
+| `swaymsg floating enable/disable/toggle` | Make window floating |
+| `swaymsg <criteria> focus` | Focus window |
+| `swaymsg focus up/right/down/left` | Focus a window |
+| `swaymsg focus prev/next [sibling]` | Focus a window |
+| `swaymsg focus child` | Focus the last-focused child of the focused container |
+| `swaymsg focus parent` | Focus the parent container |
+| `swaymsg focus output up/right/down/left` | Focus a window |
+| `swaymsg focus output <name>` | Focus a monitor |
+| `swaymsg focus tiling` | Focus the last focused tiling container |
+| `swaymsg focus floating` | Focus the last focused floating container |
+| `swaymsg focus mode_toggle` | Move focus between floating and tiling windows |
+| `swaymsg fullscreen [enable/disable/toggle] [global]` | Make window fullscreen. global means the window will take up all monitors |
+| `swaymsg gaps inner/outer/horizontal/vertical/top/right/bottom/left all/current set/plus/minus/toggle <amount>` | Set gaps between windows |
+| `swaymsg inhibit_idle focus/fullscreen/open/none/visible` | Stop screen locking, dimming or going to sleep while a speific window meets a condition -  `focus` blocks idle while the app is focused. `fullscreen` blocks idle when the view is fullscreen (or a descendant of a fullscreen container) and is visible. `open` blocks idle until the view is closed (or the inhibitor is unset/changed). `visible` blocks idle when the view is visible on any output. `none` will remove any existing idle blocker for the view |
+| `swaymsg layout default/splith/splitv/stacking/tabbed` | Set layout |
+| `swaymsg move left/right/up/down [<px> px]` | Move a window. The pixel argument only applies to floating windows |
+| `swaymsg move absolute position <pos_x> [px/ppt] <pos_y> [px/ppt]` | Move a floating window to an absolute position |
+| `swaymsg move [absolute] position center` | Move a floating window to the center If `absolute` is used, it is moved to the center of all outputs |
+| `swaymsg move position cursor/mouse/pointer` | Move a floating window to be centered on the cursor |
+| `swaymsg move [container/window] [to] mark <mark>` | Move a window to the specified mark |
+| `swaymsg move [--no-auto-back-and-forth] [container/window] [to] workspace [number] <name>` | Move a window to a workspace |
+| `swaymsg move [container/window] [to] workspace prev/next/current` | Move a window to a workspace. If no workspaces exist, move to the next monitor |
+| `swaymsg move [container/window] [to] workspace prev_on_output/next_on_output` | Move a window to a workspace |
+| `swaymsg move [container/window] [to] workspace back_and_forth` | Move a window to previously focused workspace |
+| `swaymsg move [container/window] [to] output <name-or-id>/current` | Move a window to a monitor |
+| `swaymsg move [container/window] [to] output up/right/down/left` | Move a window to a monitor |
+| `swaymsg move [container/window] [to] scratchpad` | Move a window to the scratchpad |
+| `swaymsg move workspace to [output] <name-or-id>/current` | Move the active workspace to the specified monitor |
+| `swaymsg move workspace to [output] up/right/down/left` | Move the active workspace to the specified monitor |
+| `swaymsg reload` | Reload Sway config files |
+| `swaymsg rename workspace [<old_name>] to <new_name>` | Rename the current or specified workspace |
+| `swaymsg resize shrink/grow width/height [<amount> [px/ppt]]` | Resize window |
+| `swaymsg resize set height <height> [px/ppt]` | Set height of window |
+| `swaymsg resize set [width] <width> [px/ppt]` | Set width of window |
+| `swaymsg resize set [width] <width> [px/ppt] [height] <height> [px|ppt]` | Set height and width of window |
+| `sticky enable/disable/toggle` | Stick a floating window to the current output so that it shows up on all workspaces |
+| `swaymsg swap container with id/con_id/mark <arg>` | Swap the location of the current window with a different window |
+| `swaymsg split vertical/horizontal/none/toggle` | Specify how to split windows before opening a window |
+| `swaymsg shortcuts_inhibitor enable/disable` | Enable/ Disable windows capturing keyboard shortcuts instead of Sway. This is commonly used for VMs and Remote Desktop |
+| `scratchpad show` | Show windows from the scratchpad |
+| `nop` | Disable a shortcut |
+| `exec <command>` | Autostart command |
+| `exec_always <command>` | Autostart command which is run again after reload |
