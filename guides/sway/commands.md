@@ -66,6 +66,9 @@
 | `opacity [set/plus/minus] <value>` | Set window opacity |
 | `show_marks` | Displays window marks inside borders/titlebars |
 | `title_align left/center/right` | Aligns window title text. If set to right while show_marks is yes, marks move to the left side |
+| `font [pango:]<font>` | Sets the typeface and text size used on window titlebars. Without `pango`, literal tags like `<b>` in a webpage or app title render as plain text. With `pango`, applications that put valid Pango tags in their window titles will have them styled, while invalid markup characters (like unescaped `&`) are escaped automatically by Sway |
+| `mark --add/--replace [--toggle] <identifier>` | Attach a custom text label (like a bookmark or tag) to a specific window so you can quickly jump back to it or run commands on it later |
+
 
 Set the title format of a window - `swaymsg title_format <format>` - The following formats may be used:
 | Format | Description |
