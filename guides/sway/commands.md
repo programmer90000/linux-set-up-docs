@@ -68,6 +68,17 @@
 | `title_align left/center/right` | Aligns window title text. If set to right while show_marks is yes, marks move to the left side |
 | `font [pango:]<font>` | Sets the typeface and text size used on window titlebars. Without `pango`, literal tags like `<b>` in a webpage or app title render as plain text. With `pango`, applications that put valid Pango tags in their window titles will have them styled, while invalid markup characters (like unescaped `&`) are escaped automatically by Sway |
 | `mark --add/--replace [--toggle] <identifier>` | Attach a custom text label (like a bookmark or tag) to a specific window so you can quickly jump back to it or run commands on it later |
+| `no_focus <criteria>` | Prevents windows matching <criteria> from being focused automatically when they're created. This has no effect on the first window in a workspace |
+| `popup_during_fullscreen smart/ignore/leave_fullscreen` | Determines what to do when a fullscreen view opens a dialog. If smart, the dialog will be displayed on top of the full screen window. If ignore, the dialog will not be rendered. If leave_fullscreen, the window will exit fullscreen mode and the dialog will be rendered |
+| `primary_selection enabled/disabled` | Enable or disable the primary selection clipboard. May only be configured at launch |
+| `tiling_drag_threshold <threshold>` | Sets the threshold that must be exceeded for a container to be dragged by its titlebar |
+| `workspace prev/next` | Moves to the previous or next workspace |
+| `workspace prev_on_output/next_on_output` | Moves to the previous or next workspace strictly on the current monitor, without jumping to another monitor
+| `workspace back_and_forth` | Switches back to whichever workspace you were focused on immediately before the current one |
+| `workspace <name> gaps inner/outer/horizontal/vertical/top/right/bottom/left <amount>` | Sets custom window gaps for a workspace only when that workspace is created |
+| `workspace <name> output <outputs...>` | Binds <name> to one or more monitor outputs (in priority order) when the workspace is created, and automatically migrates it if a higher-priority monitor becomes available |
+| `workspace_auto_back_and_forth yes/no` | Controls whether repeating the command for the already-focused workspace switches you back to the previous workspace |
+| `workspace [--no-auto-back-and-forth] [number] <[num:]name>` | Switches to a workspace matching name or number (creating it if it does not exist). [num:]name: The workspace identifier. If you include a leading num: prefix (such as 1:web), Sway uses num to order workspaces numerically on the bar/output while displaying 1:web as the label. If you omit num: and name itself is a number (such as 2), that number is also used for ordering. Number: Matches an existing workspace by its number even if its name differs. If no workspace with that number exists yet, Sway creates one using name. --no-auto-back-and-forth: Prevents toggling back to the previous workspace if you run the command for the workspace you are already on while workspace_auto_back_and_forth is enabled.
 
 
 Set the title format of a window - `swaymsg title_format <format>` - The following formats may be used:
