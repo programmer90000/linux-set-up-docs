@@ -52,6 +52,15 @@
 | `nop` | Disable a shortcut |
 | `exec <command>` | Autostart command |
 | `exec_always <command>` | Autostart command which is run again after reload |
+| `force_display_urgency_hint <timeout> [ms]` | keeps an urgent window's visual highlight active for a set number of milliseconds after you switch to its workspace |
+| `titlebar_border_thickness <thickness>` | Thickness of the titlebar border in pixels |
+| `titlebar_padding <horizontal> [<vertical>]` | Padding of the text in the titlebar. Padding includes titlebar borders so their value should be greater than titlebar_border_thickness. |
+| `for_window <criteria> <command>` | Whenever a window that matches `criteria` appears, run list of commands |
+| `gaps inner/outer/horizontal/vertical/top/right/bottom/left <amount>` | Sets default amount of pixels of gap, where the inner	affects spacing around each view and outer affects the spacing around each workspace |
+| `hide_edge_borders [--i3] none/vertical/horizontal/both/smart/smart_no_gaps` | Hides window borders adjacent to the screen edges. The `--i3` option enables i3-compatible behavior to hide the title bar on	tabbed and stacked containers with one child |
+| `input <input_device> <input-subcommands...>` | Input subcommands |
+| `seat <seat> <seat-subcommands...>` | Seat subcommands |
+| `kill` | Kills the currently focused container and all of its children |
 
 Set the title format of a window - `swaymsg title_format <format>` - The following formats may be used:
 | Format | Description |
