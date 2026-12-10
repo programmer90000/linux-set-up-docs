@@ -86,6 +86,7 @@
 | `unbindcode [--whole-window] [--border] [--exclude-titlebar] [--release] [--locked] [--input-device=<device>] <code>` | Unbind a binding created with `bindcode`. You must include the same flags that were used when the binding was originally defined |
 | `unbindswitch <switch>:<state>` | Removes a binding created with `bindswitch` |
 | `unbindgesture [--exact] [--input-device=<device>] <gesture>[:<fingers>][:directions]` | Removes a touchpad or touchscreen gesture binding created with `bindgesture` |
+| `*unmark* [<identifier>]` | Removes a mark from a window |
 
 Set the title format of a window - `swaymsg title_format <format>` - The following formats may be used:
 | Format | Description |
