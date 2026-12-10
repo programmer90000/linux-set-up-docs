@@ -53,3 +53,34 @@ Set the title format of a window - `swaymsg title_format <format>` - The followi
 | `%class` | The X11 classname (applicable to xwayland windows only) |
 | `%instance` | The X11 instance (applicable to xwayland windows only) |
 | `%shell` | The protocol the window is using (typically xwayland or xdg_shell) |
+
+Create a shortcut - `bindsym [--whole-window] [--border] [--exclude-titlebar] [--release] [--locked] [--to-code] [--input-device=<device>] [--no-warn] [--no-repeat] [--inhibited] [Group<1-4>+]<key combo> <command>`
+| Placeholder | Description |
+|---------|-------------|
+| `--release` | Runs the command when you let go of the key or mouse button instead of when you first press it down |
+| `--no-repeat` | Stops the command from firing over and over while you hold a key down (overriding your keyboard repeat settings) |
+| `--locked` | Lets the shortcut run even while your screen is locked. If you define two bindings for the same key, one with `--locked` and one without it, Sway prefers the `--locked` one while locked and the non-`--locked` one while unlocked |
+| `--inhibited` | Lets the shortcut run on host even if an app requests a keyboard shortcuts inhibitor to capture keys directly. It takes priority when inhibition is active, while a matching non-`--inhibited` binding applies when not inhibited |
+| `--to-code` | Converts the key name into the physical keycode from your first configured keyboard layout. This keeps a shortcut tied to the same physical key even if you switch to another keyboard layout |
+| `--input-device=<device>` | Restricts the binding to one specific input device. Device-specific bindings take priority over general bindings that apply to all devices.
+| `--no-warn` | Hides `swaynag` warnings if your `bindsym` line overwrites an existing binding.
+
+Create a shortcut by the Raw numeric key codes or button codes - `bindcode [--whole-window] [--border] [--exclude-titlebar] [--release] [--locked] [--input-device=<device>] [--no-warn] [--no-repeat] [--inhibited] [Group<1-4>+]<code> <command>`
+| Placeholder | Description |
+|---------|-------------|
+| `--release` | Runs the command when you let go of the key or mouse button instead of when you first press it down |
+| `--no-repeat` | Stops the command from firing over and over while you hold a key down (overriding your keyboard repeat settings) |
+| `--locked` | Lets the shortcut run even while your screen is locked. If you define two bindings for the same code, one with `--locked` and one without it, Sway prefers the `--locked` one while locked and the non-`--locked` one while unlocked |
+| `--inhibited` | Lets the shortcut run on host even if an app requests a keyboard shortcuts inhibitor to capture keys directly. It takes priority when inhibition is active, while a matching non-`--inhibited` binding applies when not inhibited |
+| `--input-device=<device>` | Restricts the binding to one specific input device. Device-specific bindings take priority over general bindings that apply to all devices |
+| `--no-warn` | Hides `swaynag` warnings if your `bindcode` line overwrites an existing binding |
+
+
+By default, mouse button bindings only trigger when your cursor is over a window's **titlebar**. These flags change which areas count:
+| Flag | Description |
+|---------|-------------|
+| `--border` | Also allows the shortcut to trigger on the window's border
+| `--whole-window` | Allows the shortcut to trigger anywhere on the window (titlebar, border, and main content area), as well as over empty workspace space. (It still does not trigger over a layer surface's exclusive area.)
+| `--exclude-titlebar` | excludes the titlebar from the clickable area
+
+Before the key combo, you can put `Group1+`, `Group2+`, `Group3+`, or `Group4+` to make the shortcut active only on a specific XKB layout group
