@@ -79,7 +79,13 @@
 | `workspace <name> output <outputs...>` | Binds <name> to one or more monitor outputs (in priority order) when the workspace is created, and automatically migrates it if a higher-priority monitor becomes available |
 | `workspace_auto_back_and_forth yes/no` | Controls whether repeating the command for the already-focused workspace switches you back to the previous workspace |
 | `workspace [--no-auto-back-and-forth] [number] <[num:]name>` | Switches to a workspace matching name or number (creating it if it does not exist). [num:]name: The workspace identifier. If you include a leading num: prefix (such as 1:web), Sway uses num to order workspaces numerically on the bar/output while displaying 1:web as the label. If you omit num: and name itself is a number (such as 2), that number is also used for ordering. Number: Matches an existing workspace by its number even if its name differs. If no workspace with that number exists yet, Sway creates one using name. --no-auto-back-and-forth: Prevents toggling back to the previous workspace if you run the command for the workspace you are already on while workspace_auto_back_and_forth is enabled.
-
+| `tiling_drag enable/disable/toggle` | Controls whether you can rearrange tiled windows by dragging them with the mouse |
+| `urgent enable/disable/allow/deny` | Enable/ Disable or Allow/ Deny applications from making their windows urgent, which causes Sway to highlight the window |
+| `mouse_warping output/ container/ none` | Controls whether and where your mouse pointer jumps when you switch focus between windows or monitors using keyboard shortcuts |
+| `unbindsym [--whole-window] [--border] [--exclude-titlebar] [--release] [--locked] [--to-code] [--input-device=<device>] <key combo>` | Unbind a binding created with `bindsym`. You must include the same flags that were used when the binding was originally defined |
+| `unbindcode [--whole-window] [--border] [--exclude-titlebar] [--release] [--locked] [--input-device=<device>] <code>` | Unbind a binding created with `bindcode`. You must include the same flags that were used when the binding was originally defined |
+| `unbindswitch <switch>:<state>` | Removes a binding created with `bindswitch` |
+| `unbindgesture [--exact] [--input-device=<device>] <gesture>[:<fingers>][:directions]` | Removes a touchpad or touchscreen gesture binding created with `bindgesture` |
 
 Set the title format of a window - `swaymsg title_format <format>` - The following formats may be used:
 | Format | Description |
