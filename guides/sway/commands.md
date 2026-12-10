@@ -61,6 +61,11 @@
 | `input <input_device> <input-subcommands...>` | Input subcommands |
 | `seat <seat> <seat-subcommands...>` | Seat subcommands |
 | `kill` | Kills the currently focused container and all of its children |
+| `smart_borders on/no_gaps/off` | Controls when window borders appear on a workspace |
+| `smart_gaps on/off/toggle/inverse_outer` | Controls gap visibility based on window count |
+| `opacity [set/plus/minus] <value>` | Set window opacity |
+| `show_marks` | Displays window marks inside borders/titlebars |
+| `title_align left/center/right` | Aligns window title text. If set to right while show_marks is yes, marks move to the left side |
 
 Set the title format of a window - `swaymsg title_format <format>` - The following formats may be used:
 | Format | Description |
