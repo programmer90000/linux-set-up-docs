@@ -40,10 +40,3 @@ show_on_dash = "noempty"
 
 [widget.mpd]
 show_on_dash = "noempty"
-
-[widget.power]
-items = [
-    { label = "Suspend",   command = "systemctl suspend" },
-    { label = "Reboot",    command = "systemctl reboot" },
-    { label = "Power off", command = "systemctl poweroff" },
-]
