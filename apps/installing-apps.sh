@@ -226,7 +226,7 @@ echo "Installing Network Manager Applet"
 sudo apt install -y network-manager-applet
 
 echo "Installing ClamAV"
-sudo apt install clamav clamav-daemon clamav-freshclam
+sudo apt install -y clamav clamav-daemon clamav-freshclam
 
 echo "Installing ssh"
 sudo apt install -y ssh
