@@ -220,7 +220,7 @@ echo "Installing Pipewire"
 sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer pavucontrol
 
 echo "Installing Playerctl"
-sudo apt install playerctl mpv-mpris
+sudo apt install -y playerctl mpv-mpris
 
 echo "Installing Network Manager Applet"
 sudo apt install -y network-manager-applet
