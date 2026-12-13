@@ -324,8 +324,15 @@ sudo apt install -y man-db manpages manpages-dev
 echo "Updating system icon cache"
 sudo gtk-update-icon-cache -f -t /usr/share/icons/hicolor
 
+echo "Installing Rofi"
+sudo apt install -y ninja-build pkg-config flex bison libwayland-dev wayland-protocols libpango1.0-dev libcairo2-dev libglib2.0-dev libgdk-pixbuf-2.0-dev libstartup-notification0-dev libxkbcommon-dev
+cd apps/apps/rofi/
+meson setup build -Dwayland=enabled -Dxcb=disabled
+ninja -C build
+sudo ninja -C build install
+
 echo "Installing igrep"
-cd apps/apps/igrep/
+cd ../igrep/
 cargo build --release
 
 cd ../pkgtop/
