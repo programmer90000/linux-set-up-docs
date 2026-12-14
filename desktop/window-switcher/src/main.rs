@@ -305,6 +305,7 @@ struct WindowSwitcher {
     all_windows: Vec<WindowInfo>,
     app_groups: Vec<AppGroup>,
     custom_groups: Vec<String>,
+    pending_empty_groups: HashSet<String>,
     window_assignments: AssignmentMap,
     new_group_name: String,
     sort_order: SortOrder,
@@ -332,6 +333,7 @@ impl WindowSwitcher {
             all_windows: Vec::new(),
             app_groups: Vec::new(),
             custom_groups: initial_store.custom_groups,
+            pending_empty_groups: HashSet::new(),
             window_assignments: initial_store.assignments,
             new_group_name: String::new(),
             sort_order: SortOrder::default(),
@@ -472,6 +474,9 @@ impl WindowSwitcher {
         for custom_group in &self.custom_groups {
             grouped.entry(custom_group.clone()).or_default();
         }
+        for pending in &self.pending_empty_groups {
+            grouped.entry(pending.clone()).or_default();
+        }
 
         for window in &self.all_windows {
             let target_group = self.group_for_window(window);
@@ -480,9 +485,27 @@ impl WindowSwitcher {
                 .or_default()
                 .push(window.clone());
         }
+        
+        for (group_name, wins) in &grouped {
+            if !wins.is_empty() {
+                self.pending_empty_groups.remove(group_name);
+            }
+        }
+        
+        let keep_empty = |name: &String| self.pending_empty_groups.contains(name);
+        
+        let before_len = self.custom_groups.len();
+        self.custom_groups.retain(|group_name| {
+            let count = grouped.get(group_name).map(|w| w.len()).unwrap_or(0);
+            count > 0 || keep_empty(group_name)
+        });
+        if self.custom_groups.len() != before_len {
+            self.persist_group_store();
+        }
 
         self.app_groups = grouped
             .into_iter()
+            .filter(|(group_name, windows)| !windows.is_empty() || keep_empty(group_name))
             .map(|(group_name, windows)| AppGroup {
                 group_name,
                 windows,
@@ -490,6 +513,12 @@ impl WindowSwitcher {
             .collect();
 
         self.sort_app_groups();
+        
+        if let Some(selected_idx) = self.selected_group_idx {
+            if selected_idx >= self.app_groups.len() {
+                self.selected_group_idx = None;
+            }
+        }
     }
     
     fn sort_app_groups(&mut self) {
@@ -720,7 +749,8 @@ impl WindowSwitcher {
             Message::CreateGroup => {
                 let name = self.new_group_name.trim().to_string();
                 if !name.is_empty() && !self.custom_groups.contains(&name) {
-                    self.custom_groups.push(name);
+                    self.custom_groups.push(name.clone());
+                    self.pending_empty_groups.insert(name);
                     self.persist_group_store();
                     self.rebuild_groups();
                     self.selected_group_idx = None;
@@ -736,6 +766,7 @@ impl WindowSwitcher {
                     if !self.custom_groups.contains(&selected_option) {
                         self.custom_groups.push(selected_option.clone());
                     }
+                    self.pending_empty_groups.remove(&selected_option);
                     self.window_assignments
                         .insert(window_key, selected_option);
                 }
