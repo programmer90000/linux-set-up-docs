@@ -1,0 +1,25 @@
+#!/bin/sh
+
+script_dir=$(dirname "$(readlink -f "$0")")
+list_file="$script_dir/list.txt"
+
+selection=$(rofi -dmenu -i -p "Emoji" -mesg "Enter: Type & Copy | Alt+c: Copy Emoji | Alt+u: Copy Code" -kb-custom-1 "Alt+c" -kb-custom-2 "Alt+u" < "$list_file")
+
+exit_code=$?
+[ -z "$selection" ] && exit 0
+
+emoji=$(printf "%s" "$selection" | awk '{print $1}')
+code=$(printf "%s" "$selection" | sed -E 's/^[^ ]+ \[([^]]+)\].*$/\1/')
+
+case "$exit_code" in
+  0)
+    printf "%s" "$emoji" | wl-copy
+    wtype "$emoji"
+    ;;
+  10)
+    printf "%s" "$emoji" | wl-copy
+    ;;
+  11)
+    printf "%s" "$code" | wl-copy
+    ;;
+esac
