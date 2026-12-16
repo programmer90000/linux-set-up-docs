@@ -324,6 +324,12 @@ sudo apt install -y man-db manpages manpages-dev
 echo "Updating system icon cache"
 sudo gtk-update-icon-cache -f -t /usr/share/icons/hicolor
 
+echo "Installing Emoji Picker"
+sudo mkdir -p /opt/emoji-picker/
+sudo cp apps/apps/emoji/emoji-picker /opt/emoji-picker/
+sudo cp apps/apps/emoji/list.txt /opt/emoji-picker/
+sudo chmod +x /opt/emoji-picker/emoji-picker
+
 echo "Installing Rofi"
 sudo apt install -y ninja-build pkg-config flex bison libwayland-dev wayland-protocols libpango1.0-dev libcairo2-dev libglib2.0-dev libgdk-pixbuf-2.0-dev libstartup-notification0-dev libxkbcommon-dev
 cd apps/apps/rofi/
