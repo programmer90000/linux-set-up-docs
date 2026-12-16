@@ -44,3 +44,4 @@ sudo cp display-manager/lock-screen/profile-picture.png "${LOCK_SCREEN_THEME_DIR
 sudo chmod -R 755 "${LOCK_SCREEN_THEME_DIR}"
 sudo mkdir -p /etc/greetd/
 sudo systemctl enable greetd
+sudo systemctl mask getty@tty1.service
