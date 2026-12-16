@@ -366,3 +366,7 @@ echo "Installing swpui"
 cd ../swpui/
 rustup override set 1.94.1
 cargo build --release
+
+echo "Installing atac"
+cd ../atac/
+cargo build --release
