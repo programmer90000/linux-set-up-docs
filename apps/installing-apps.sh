@@ -341,23 +341,28 @@ echo "Installing igrep"
 cd ../igrep/
 cargo build --release
 
+echo "Installing pkgtop"
 cd ../pkgtop/
 echo "Installing pkgtop"
 go build -o pkgtop ./cmd
 
+echo "Installing pik"
 cd ../pik/
 echo "Installing pik"
 rustup override set 1.96
 cargo build --release
 
+echo "Installing repgrep"
 cd ../repgrep/
 echo "Installing repgrep"
 cargo build --release
 
+echo "Installing serpl"
 cd ../serpl/
 rustup override set 1.89.0
 cargo build --release
 
+echo "Installing swpui"
 cd ../swpui/
 rustup override set 1.94.1
 cargo build --release
