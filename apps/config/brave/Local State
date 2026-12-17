@@ -1,7 +1,10 @@
 {
     "brave": {
         "shields": {
-            "adblock_only_mode_enabled": false
+            "adblock_only_mode_enabled": false,
+            "fb_embed_default": false,
+            "linkedin_embed_default": true,
+            "twitter_embed_default": false
         },
         "allow_element_blocker_in_private_mode": false
     },
