@@ -1,4 +1,7 @@
 {
+    "brave": {
+        "allow_element_blocker_in_private_mode": false
+    },
     "browser": {
         "hovercard": {
             "memory_usage_enabled": true
