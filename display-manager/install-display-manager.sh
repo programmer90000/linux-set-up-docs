@@ -12,7 +12,7 @@ LOGIN_SCREEN_THEME_DIR="/usr/share/greetd/login-screen"
 LOCK_SCREEN_THEME_DIR="/usr/share/greetd/lock-screen"
 
 sudo apt update
-sudo apt install -y greetd cargo rustc pkg-config libgtk-4-dev libgtk4-layer-shell-dev polkitd
+sudo apt install -y greetd pkg-config libgtk-4-dev libgtk4-layer-shell-dev polkitd
 cd display-manager/login-screen/
 cargo build --release
 sudo install -Dm755 target/release/login-screen /usr/local/bin/login-screen
@@ -31,7 +31,7 @@ sudo cp display-manager/login-screen/rules.d/50-greetd-power.rules /etc/polkit-1
 sudo mkdir -p /usr/share/greetd/login-screen/
 
 sudo apt update
-sudo apt install -y greetd cargo rustc pkg-config libgtk-4-dev libgtk4-layer-shell-dev polkitd libpam0g-dev clang libclang-dev
+sudo apt install -y greetd pkg-config libgtk-4-dev libgtk4-layer-shell-dev polkitd libpam0g-dev clang libclang-dev
 cd display-manager/lock-screen/
 cargo build --release
 sudo install -Dm755 target/release/lock-screen /usr/local/bin/lock-screen
