@@ -139,6 +139,10 @@
     "omnibox": {
         "prevent_url_elisions": true
     },
+    "safebrowsing": {
+        "enabled": true,
+        "enhanced": false
+    },
     "side_panel": {
         "is_right_aligned": false
     },
