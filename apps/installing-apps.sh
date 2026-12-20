@@ -223,6 +223,8 @@ sudo systemctl enable --now spice-vdagent
 mkdir -p ~/.config/qemu-kvm/
 cp apps/config/qemu-kvm/sync-clipboard.sh ~/.config/qemu-kvm/sync-clipboard.sh
 chmod +x ~/.config/qemu-kvm/sync-clipboard.sh
+sudo apt install virtiofsd
+sudo mkdir -p /srv/share
 
 echo "Installing Pipewire"
 sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer pavucontrol
