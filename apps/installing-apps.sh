@@ -214,11 +214,12 @@ echo "Installing KeePassXc"
 sudo apt install -y keepassxc-full
 
 echo "Installing QEMU/KVM"
-sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients virtinst bridge-utils
+sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients virtinst bridge-utils build-essential libx11-dev spice-vdagent libxfixes-dev xwayland wl-clipboard
 cd apps/config/qemu-kvm/clipnotify/
 make
 sudo install -m755 clipnotify /usr/local/bin/
 cd ../../../
+sudo systemctl enable --now spice-vdagent
 
 echo "Installing Pipewire"
 sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer pavucontrol
