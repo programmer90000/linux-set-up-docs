@@ -215,6 +215,10 @@ sudo apt install -y keepassxc-full
 
 echo "Installing QEMU/KVM"
 sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients virtinst bridge-utils
+cd apps/config/qemu-kvm/clipnotify/
+make
+sudo install -m755 clipnotify /usr/local/bin/
+cd ../../../
 
 echo "Installing Pipewire"
 sudo apt install -y pipewire pipewire-audio wireplumber pulsemixer pavucontrol
