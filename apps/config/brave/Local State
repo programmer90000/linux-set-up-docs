@@ -1,5 +1,8 @@
 {
     "brave": {
+        "local_ai": {
+            "on_device_speech_model_enabled": false
+        },
         "shields": {
             "adblock_only_mode_enabled": false,
             "fb_embed_default": false,
