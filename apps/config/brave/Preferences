@@ -56,6 +56,9 @@
             "enabled": false,
             "list": []
         },
+        "history": {
+            "retention_days": -1
+        },
         "speedreader": {
             "enabled_for_all_sites": false,
             "feature_enabled": false
