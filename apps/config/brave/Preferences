@@ -127,6 +127,9 @@
         "de_amp": {
             "enabled": true
         },
+        "debounce": {
+            "enabled": true
+        },
         "webcompat": {
             "report": {
                 "enable_save_contact_info": false
