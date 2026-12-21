@@ -99,7 +99,7 @@
             "show_sponsored_images": false,
             "show_brave_news": false,
             "show_rewards": false,
-            "show_stats": false,
+            "show_stats": true,
             "show_together": false
         },
         "news": {
