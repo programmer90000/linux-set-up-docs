@@ -121,6 +121,9 @@
             "stats_badge_visible": true
         },
         "top_site_suggestions_enabled": false,
+        "gcm": {
+            "channel_status": true
+        },
         "webcompat": {
             "report": {
                 "enable_save_contact_info": false
