@@ -54,6 +54,7 @@
             "tab_organization_enabled": false
         },
         "autocomplete_enabled": true,
+        "autofill_private_windows": true,
         "containers": {
             "enabled": false,
             "list": []
