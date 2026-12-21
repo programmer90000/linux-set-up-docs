@@ -181,6 +181,13 @@
             "state": 0
         }
     },
+    "payments": {
+        "can_make_payment_enabled": false
+    },
+    "autofill": {
+        "credit_card_enabled": false,
+        "payment_cvc_storage": false
+    },
     "webrtc": {
         "ip_handling_policy": "default"
     }
