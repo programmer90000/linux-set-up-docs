@@ -130,6 +130,7 @@
         "debounce": {
             "enabled": true
         },
+        "reduce_language": true,
         "webcompat": {
             "report": {
                 "enable_save_contact_info": false
