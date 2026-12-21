@@ -209,5 +209,13 @@
     },
     "spellcheck": {
         "use_spelling_service": false
+    },
+    "settings": {
+        "ally": {
+            "focus_highlight": false,
+            "caretbrowsing": {
+                "enabled": false
+            }
+        }
     }
 }
