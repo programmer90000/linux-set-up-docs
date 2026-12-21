@@ -170,6 +170,9 @@
     "side_panel": {
         "is_right_aligned": false
     },
+    "search": {
+        "suggest_enabled": false
+    },
     "performance_tuning": {
         "high_efficiency_mode": {
             "state": 0
