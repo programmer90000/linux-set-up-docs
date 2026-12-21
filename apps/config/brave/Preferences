@@ -124,6 +124,9 @@
         "gcm": {
             "channel_status": true
         },
+        "de_amp": {
+            "enabled": true
+        },
         "webcompat": {
             "report": {
                 "enable_save_contact_info": false
