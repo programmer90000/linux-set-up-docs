@@ -58,6 +58,9 @@
             "enabled": false,
             "list": []
         },
+        "email_aliases": {
+            "new_alias_autofill_suggestion_enabled": true
+        },
         "history": {
             "retention_days": -1
         },
