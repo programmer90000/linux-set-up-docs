@@ -156,5 +156,8 @@
         "high_efficiency_mode": {
             "state": 0
         }
+    },
+    "webrtc": {
+        "ip_handling_policy": "default"
     }
 }
