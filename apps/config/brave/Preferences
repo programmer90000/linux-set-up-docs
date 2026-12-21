@@ -49,7 +49,9 @@
     "brave": {
         "ai_chat": {
             "autocomplete_provider_enabled": false,
-            "show_toolbar_button": false
+            "show_toolbar_button": false,
+            "context_menu_enabled": false,
+            "tab_organization_enabled": false
         },
         "autocomplete_enabled": true,
         "containers": {
