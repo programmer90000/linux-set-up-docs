@@ -165,6 +165,9 @@
     "download": {
         "prompt_for_download": true
     },
+    "download_bubble": {
+        "partial_view_enabled": true
+    },
     "https_only_mode_auto_enabled": true,
     "https_first_balanced_mode_enabled": false,
     "omnibox": {
