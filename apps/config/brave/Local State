@@ -41,6 +41,9 @@
     "tor": {
         "tor_disabled": false,
         "use_bridges": 0
+    },
+    "user_experience_metrics": {
+        "reporting_enabled": true
     }
 }
 
