@@ -46,6 +46,14 @@ mkdir -p ~/.config/nwg-launchers/nwggrid/
 cp grid/grid.conf ~/.config/nwg-launchers/nwggrid/
 cd ../../
 
+cd desktop/window-switcher/
+cargo build --release
+sudo cp target/release/window-switcher /usr/local/bin/
+sudo chmod +x /usr/local/bin/window-switcher
+cd ../../
+sudo cp desktop/assets/window-switcher.png /usr/share/icons/hicolor/scalable/apps/
+sudo gtk-update-icon-cache -f /usr/share/icons/hicolor/
+
 sudo apt update
 sudo apt install -y build-essential pkg-config libssl-dev
 cd desktop/dash/

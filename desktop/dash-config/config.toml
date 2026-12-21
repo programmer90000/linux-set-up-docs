@@ -11,6 +11,7 @@ more = [
 [widget.app_list]
 items = [
     { label = "App Launcher", icon = "view-grid-symbolic", command = "nwggrid" },
+    { label = "Window Switcher", icon = "window-switcher.png", command = "window-switcher" },
     { label = "Brave Browser", icon = "brave-browser", command = "brave-browser --password-store=libsecret" },
     { label = "Terminal", icon = "alacritty", command = "alacritty" },
 ]
