@@ -33,7 +33,8 @@
         }
     },
     "tor": {
-        "tor_disabled": false
+        "tor_disabled": false,
+        "use_bridges": 0
     }
 }
 
