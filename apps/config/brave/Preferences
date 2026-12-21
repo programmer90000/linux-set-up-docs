@@ -69,6 +69,11 @@
         "brave_search": {
             "show-ntp-search": false
         },
+        "brave_ads": {
+            "sponsored": {
+                "enabled": false
+            }
+        },
         "location_bar_is_wide": true,
         "new_tab_page": {
             "background": {
