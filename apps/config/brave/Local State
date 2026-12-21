@@ -13,6 +13,9 @@
             "memory_usage_enabled": true
         }
     },
+    "dns_over_https": {
+        "mode": "off"
+    },
     "profile": {
         "info_cache": {
             "Default": {
