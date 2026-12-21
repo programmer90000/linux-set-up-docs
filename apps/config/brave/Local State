@@ -9,6 +9,9 @@
             "linkedin_embed_default": true,
             "twitter_embed_default": false
         },
+        "p3a": {
+            "enabled": false
+        },
         "allow_element_blocker_in_private_mode": false
     },
     "browser": {
