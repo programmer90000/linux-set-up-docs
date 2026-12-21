@@ -186,7 +186,8 @@
     },
     "autofill": {
         "credit_card_enabled": false,
-        "payment_cvc_storage": false
+        "payment_cvc_storage": false,
+        "profile_enabled": true
     },
     "webrtc": {
         "ip_handling_policy": "default"
