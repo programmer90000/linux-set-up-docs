@@ -50,7 +50,7 @@ cp -r apps/config/nvim/plugins/nvim-dap/ ~/.config/nvim/plugins/
 cp -r apps/config/nvim/plugins/nvim-nio/ ~/.config/nvim/plugins/
 cp -r apps/config/nvim/plugins/conform/ ~/.config/nvim/plugins/
 cp -r apps/config/nvim/plugins/diffview.nvim/ ~/.config/nvim/plugins/
-cp -r apps/config/nvim/nvim-lint/ ~/.config/nvim/plugins/
+cp -r apps/config/nvim/plugins/nvim-lint/ ~/.config/nvim/plugins/
 cp -r apps/config/tmux/tmux-logging/ ~/.config/nvim/plugins/
 cp -r apps/config/tmux/tmux-named-snapshot/ ~/.config/nvim/plugins/
 cp -r apps/config/tmux/tmux-power-zoom/ ~/.config/nvim/plugins/
