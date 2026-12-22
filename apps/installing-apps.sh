@@ -222,7 +222,7 @@ sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients virtinst brid
 cd apps/config/qemu-kvm/clipnotify/
 make
 sudo install -m755 clipnotify /usr/local/bin/
-cd ../../../
+cd ../../../../
 sudo systemctl enable --now spice-vdagent
 mkdir -p ~/.config/qemu-kvm/
 cp apps/config/qemu-kvm/sync-clipboard.sh ~/.config/qemu-kvm/sync-clipboard.sh
