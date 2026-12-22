@@ -13,6 +13,9 @@ cp apps/config/git/config ~/.config/git/
 echo "Installing curl"
 sudo apt install -y curl
 
+echo "Installing NodeJS"
+sudo apt install -y nodejs npm
+
 echo "Installing tmux"
 sudo apt install -y tmux
 mkdir -p ~/.config/tmux/
@@ -256,9 +259,6 @@ sudo apt install -y fzf
 
 echo "Installing Virt Viewer"
 sudo apt install -y virt-viewer
-
-echo "Installing NodeJS"
-sudo apt install -y nodejs npm
 
 echo "Installing TreeSitter CLI"
 sudo npm install -g tree-sitter-cli
