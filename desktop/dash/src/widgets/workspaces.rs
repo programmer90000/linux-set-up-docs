@@ -1,47 +1,61 @@
-use super::{tag, Ctx};
+use super::{menu_button, tag, Ctx};
 use gtk4 as gtk;
 use gtk::{glib, prelude::*};
-use swayipc::{Connection, EventType};
 use std::time::Duration;
+use swayipc::{Connection, EventType};
 
-fn query_workspaces() -> Option<(u64, u64)> {
+fn fetch_workspace_names() -> Option<Vec<String>> {
     let mut conn = Connection::new().ok()?;
     let workspaces = conn.get_workspaces().ok()?;
+    Some(workspaces.into_iter().map(|w| w.name).collect())
+}
+
+fn switch_workspace(name: &str) {
+    let escaped = name.replace('\\', "\\\\").replace('"', "\\\"");
+    if let Ok(mut conn) = Connection::new() {
+        let _ = conn.run_command(&format!("workspace \"{}\"", escaped));
+    }
+}
+
+fn rebuild_list(list: &gtk::Box, pop: &gtk::Popover, names: &[String]) {
+    while let Some(child) = list.first_child() {
+        list.remove(&child);
+    }
     
-    let current = workspaces
-        .iter()
-        .position(|w| w.focused)
-        .map(|p| (p + 1) as u64)
-        .unwrap_or(1);
-    
-    let total = workspaces.len() as u64;
-    
-    if total == 0 {
-        None
-    } else {
-        Some((current, total))
+    for ws_name in names {
+        let btn = gtk::Button::with_label(ws_name);
+        btn.add_css_class("flat");
+        
+        let pop = pop.clone();
+        let target = ws_name.clone();
+        btn.connect_clicked(move |_| {
+            pop.popdown();
+            switch_workspace(&target);
+        });
+        
+        list.append(&btn);
     }
 }
 
 pub fn build(ctx: &Ctx) -> gtk::Widget {
-    let icon = ctx.cfg.icon.clone().unwrap_or_else(|| "▦".into());
-    let format = ctx.cfg.format.clone().unwrap_or_else(|| "{icon} {current}/{total}".into());
-    let label = gtk::Label::new(Some(&icon));
-    tag(&label, "workspaces");
+    let list = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    let (mb, pop) = menu_button(ctx, &list);
+    mb.set_label(ctx.cfg.icon.as_deref().unwrap_or("▦"));
+    tag(&mb, "workspaces-menu");
     
-    let (tx, rx) = async_channel::unbounded::<(u64, u64)>();
+    let (tx, rx) = async_channel::unbounded::<Vec<String>>();
     
     std::thread::spawn(move || {
-        if let Some((cur, total)) = query_workspaces() {
-            let _ = tx.send_blocking((cur, total));
+        if let Some(names) = fetch_workspace_names() {
+            let _ = tx.send_blocking(names);
         }
         
         if let Ok(conn) = Connection::new() {
-            if let Ok(event_stream) = conn.subscribe([EventType::Workspace]) {
-                for event in event_stream {
-                    if event.is_ok() {
-                        if let Some((cur, total)) = query_workspaces() {
-                            if tx.send_blocking((cur, total)).is_err() {
+            if let Ok(events) = conn.subscribe([EventType::Workspace]) {
+                for ev in events {
+                    if ev.is_ok() {
+                        if let Some(names) = fetch_workspace_names() {
+                            if tx.send_blocking(names).is_err() {
                                 return;
                             }
                         }
@@ -52,24 +66,20 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         
         loop {
             std::thread::sleep(Duration::from_secs(2));
-            if let Some((cur, total)) = query_workspaces() {
-                if tx.send_blocking((cur, total)).is_err() {
+            if let Some(names) = fetch_workspace_names() {
+                if tx.send_blocking(names).is_err() {
                     return;
                 }
             }
         }
     });
     
-    let report = ctx.report.clone();
-    let l = label.clone();
+    let list_ui = list.clone();
+    let pop_ui = pop.clone();
     glib::spawn_future_local(async move {
-        while let Ok((cur, total)) = rx.recv().await {
-            let text = if total == 0 { "n/a".to_string() } else {
-                format.replace("{icon}", &icon).replace("{current}", &cur.to_string()).replace("{total}", &total.to_string())
-            };
-            l.set_text(text.trim());
-            report(&text, "");
+        while let Ok(names) = rx.recv().await {
+            rebuild_list(&list_ui, &pop_ui, &names);
         }
     });
-    label.upcast()
+    mb.upcast()
 }
