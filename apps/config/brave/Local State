@@ -41,6 +41,11 @@
             }
         }
     },
+    "settings": {
+        "a11y": {
+            "overscroll_history_navigation": false
+        }
+    },
     "performance_tuning": {
         "high_efficiency_mode": {
             "state": 0
