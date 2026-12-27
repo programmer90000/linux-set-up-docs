@@ -344,7 +344,7 @@ fn main() -> eframe::Result<()> {
     let workspaces = fetch_workspaces();
     let windows = fetch_windows();
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title("Window Switcher").with_inner_size([640.0, 400.0]).with_decorations(false),
+        viewport: egui::ViewportBuilder::default().with_title("Window Switcher").with_app_id("window-switcher").with_inner_size([640.0, 400.0]).with_decorations(false),
         ..Default::default()
     };
 
