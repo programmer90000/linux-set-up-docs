@@ -135,6 +135,9 @@
         "rewards": {
             "show_brave_rewards_button_in_location_bar": false
         },
+        "today": {
+            "should_show_toolbar_button": false
+        },
         "top_site_suggestions_enabled": false,
         "gcm": {
             "channel_status": true
