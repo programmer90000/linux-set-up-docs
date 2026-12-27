@@ -165,6 +165,7 @@
         "show_home_button": false,
         "show_tab_search_button": false,
         "enable_spellchecking": true,
+        "pin_pwa_install_button": false,
         "theme": {
             "color_scheme2": 2,
             "color_variant2": 2,
