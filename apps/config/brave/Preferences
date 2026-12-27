@@ -132,6 +132,9 @@
         "shields": {
             "stats_badge_visible": true
         },
+        "rewards": {
+            "show_brave_rewards_button_in_location_bar": false
+        },
         "top_site_suggestions_enabled": false,
         "gcm": {
             "channel_status": true
