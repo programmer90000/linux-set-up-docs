@@ -22,6 +22,9 @@
             "memory_usage_enabled": true
         }
     },
+    "background_mode": {
+        "enabled": false
+    },
     "dns_over_https": {
         "mode": "off"
     },
