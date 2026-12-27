@@ -149,6 +149,9 @@
                 "enable_save_contact_info": false
             }
         },
+        "wallet": {
+            "show_wallet_icon_on_toolbar": false
+        },
         "show_bookmarks_button": false,
         "show_side_panel_button": false,
         "enable_closing_last_tab": false,
