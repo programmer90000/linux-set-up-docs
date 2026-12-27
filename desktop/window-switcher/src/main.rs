@@ -1,6 +1,15 @@
+use eframe::egui::{self, Color32, CornerRadius, Frame, Key, Margin, ScrollArea, Stroke};
 use serde_json::Value;
-use std::io::Write;
 use std::process::{Command, Stdio};
+
+#[derive(Clone)]
+struct WindowEntry {
+    con_id: String,
+    workspace: String,
+    app: String,
+    title: String,
+    search_text: String,
+}
 
 fn str_field<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
     v.get(key).and_then(|x| x.as_str())
@@ -10,22 +19,33 @@ fn non_null<'a>(v: Option<&'a Value>) -> Option<&'a Value> {
     v.filter(|x| !x.is_null() && **x != Value::Bool(false))
 }
 
-fn collect_windows(v: &Value, ws: &str, out: &mut Vec<String>) {
+fn collect_windows(v: &Value, ws: &str, out: &mut Vec<WindowEntry>) {
     match v {
         Value::Object(map) => {
             let ty = str_field(v, "type");
             let has_pid = map.get("pid").map_or(false, |p| !p.is_null());
             if matches!(ty, Some("con") | Some("floating_con")) && has_pid {
-                let id = map.get("id").map(|i| i.to_string()).unwrap_or_default();
+                let con_id = map.get("id").and_then(|i| {
+                        i.as_u64().map(|n| n.to_string()).or_else(|| Some(i.to_string()))
+                    })
+                    .unwrap_or_default();
                 let app = non_null(map.get("app_id"))
                     .and_then(|x| x.as_str())
                     .or_else(|| {
                         non_null(map.get("window_properties").and_then(|w| w.get("class")))
                             .and_then(|x| x.as_str())
                     })
-                    .unwrap_or("unknown");
-                let name = str_field(v, "name").unwrap_or("");
-                out.push(format!("{id}\t[{ws}] {app} — {name}"));
+                    .unwrap_or("unknown").to_string();
+                let title = str_field(v, "name").unwrap_or("").to_string();
+                let search_text = format!("[{ws}] {app} — {title}").to_lowercase();
+                
+                out.push(WindowEntry {
+                    con_id,
+                    workspace: ws.to_string(),
+                    app,
+                    title,
+                    search_text,
+                });
             }
             for child in map.values() {
                 collect_windows(child, ws, out);
@@ -40,7 +60,7 @@ fn collect_windows(v: &Value, ws: &str, out: &mut Vec<String>) {
     }
 }
 
-fn find_workspaces(v: &Value, out: &mut Vec<String>) {
+fn find_workspaces(v: &Value, out: &mut Vec<WindowEntry>) {
     match v {
         Value::Object(map) => {
             if str_field(v, "type") == Some("workspace") {
@@ -61,23 +81,183 @@ fn find_workspaces(v: &Value, out: &mut Vec<String>) {
     }
 }
 
-fn main() {
-    let tree = Command::new("swaymsg").args(["-t", "get_tree"]).output().expect("failed to run swaymsg");
-    let tree: Value = serde_json::from_slice(&tree.stdout).expect("invalid JSON from swaymsg");
+fn fetch_windows() -> Vec<WindowEntry> {
+    let output = Command::new("swaymsg").args(["-t", "get_tree"]).output().expect("failed to run swaymsg");
+    let tree: Value = serde_json::from_slice(&output.stdout).expect("invalid JSON from swaymsg");
     
     let mut windows = Vec::new();
     find_workspaces(&tree, &mut windows);
-    let input = windows.join("\n") + "\n";
-    
-    let mut rofi = Command::new("rofi").args(["-dmenu", "-i", "-p", "Window", "-with-nth", "2", "-delimiter", "\t"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().expect("failed to run rofi");
-    
-    rofi.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
-    let out = rofi.wait_with_output().unwrap();
-    let selected = String::from_utf8_lossy(&out.stdout);
-    let selected = selected.trim_end_matches('\n');
-    
-    if !selected.is_empty() {
-        let con_id = selected.split('\t').next().unwrap();
-        let _ = Command::new("swaymsg").arg(format!("[con_id={con_id}] focus")).stdout(Stdio::null()).status();
+    windows
+}
+
+fn focus_window(con_id: &str) {
+    if con_id.is_empty() {
+        return;
     }
+    let _ = Command::new("swaymsg").arg(format!("[con_id={con_id}] focus")).stdout(Stdio::null()).status();
+}
+
+struct SwitcherApp {
+    windows: Vec<WindowEntry>,
+    query: String,
+    selected: usize,
+    focus_search: bool,
+}
+
+impl SwitcherApp {
+    fn new(cc: &eframe::CreationContext<'_>, windows: Vec<WindowEntry>) -> Self {
+        apply_custom_theme(&cc.egui_ctx);
+        Self {
+            windows,
+            query: String::new(),
+            selected: 0,
+            focus_search: true,
+        }
+    }
+    
+    fn filtered(&self) -> Vec<&WindowEntry> {
+        let needle = self.query.trim().to_lowercase();
+        if needle.is_empty() {
+            self.windows.iter().collect()
+        } else {
+            self.windows.iter().filter(|w| w.search_text.contains(&needle)).collect()
+        }
+    }
+    
+    fn activate(&self, ctx: &egui::Context, entry: &WindowEntry) {
+        focus_window(&entry.con_id);
+        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+    }
+}
+
+fn apply_custom_theme(ctx: &egui::Context) {
+    ctx.global_style_mut(|style| {
+        style.spacing.item_spacing = egui::vec2(8.0, 6.0);
+        style.spacing.button_padding = egui::vec2(10.0, 8.0);
+        
+        let mut visuals = egui::Visuals::dark();
+        visuals.panel_fill = Color32::from_rgb(24, 26, 31);
+        visuals.window_fill = Color32::from_rgb(24, 26, 31);
+        visuals.widgets.inactive.bg_fill = Color32::from_rgb(33, 36, 43);
+        visuals.widgets.inactive.corner_radius = CornerRadius::same(6);
+        visuals.widgets.hovered.bg_fill = Color32::from_rgb(45, 50, 60);
+        visuals.widgets.hovered.corner_radius = CornerRadius::same(6);
+        visuals.widgets.active.bg_fill = Color32::from_rgb(66, 118, 214);
+        visuals.widgets.active.corner_radius = CornerRadius::same(6);
+        visuals.selection.bg_fill = Color32::from_rgb(52, 92, 168);
+        
+        style.visuals = visuals;
+    });
+}
+
+impl eframe::App for SwitcherApp {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        
+        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        
+        let matches: Vec<WindowEntry> = self.filtered().into_iter().cloned().collect();
+        if matches.is_empty() {
+            self.selected = 0;
+        } else if self.selected >= matches.len() {
+            self.selected = matches.len() - 1;
+        }
+        
+        if ctx.input(|i| i.key_pressed(Key::ArrowDown)) && !matches.is_empty() {
+            self.selected = (self.selected + 1) % matches.len();
+        }
+        if ctx.input(|i| i.key_pressed(Key::ArrowUp)) && !matches.is_empty() {
+            self.selected = if self.selected == 0 {
+                matches.len() - 1
+            } else {
+                self.selected - 1
+            };
+        }
+        if ctx.input(|i| i.key_pressed(Key::Enter)) {
+            if let Some(chosen) = matches.get(self.selected).cloned() {
+                self.activate(&ctx, &chosen);
+                return;
+            }
+        }
+        
+        let panel_fill = ctx.global_style().visuals.panel_fill;
+        let panel_frame = Frame::new()
+            .fill(panel_fill)
+            .inner_margin(Margin::same(12));
+        
+        egui::CentralPanel::default()
+            .frame(panel_frame)
+            .show(ui, |ui| {
+                let search_id = ui.make_persistent_id("window_search");
+                let response = ui.add(
+                    egui::TextEdit::singleline(&mut self.query).id(search_id).hint_text("Type to filter windows...").desired_width(f32::INFINITY),
+                );
+                if self.focus_search {
+                    response.request_focus();
+                    self.focus_search = false;
+                }
+                
+                ui.add_space(6.0);
+                
+                ScrollArea::vertical().show(ui, |ui| {
+                    for (idx, win) in matches.iter().enumerate() {
+                        let is_selected = idx == self.selected;
+                        let row_bg = if is_selected {
+                            ui.visuals().selection.bg_fill
+                        } else {
+                            ui.visuals().widgets.inactive.bg_fill
+                        };
+                        let stroke = if is_selected {
+                            Stroke::new(1.0, Color32::from_rgb(120, 165, 250))
+                        } else {
+                            Stroke::NONE
+                        };
+                        
+                        let row_frame = Frame::new().fill(row_bg).stroke(stroke).corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(10, 7));
+                        
+                        let row_resp = row_frame.show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.horizontal(|ui| {
+                                ui.colored_label(
+                                    Color32::from_rgb(130, 195, 165),
+                                    format!("[{}]", win.workspace),
+                                );
+                                ui.strong(&win.app);
+                                ui.colored_label(Color32::GRAY, "—");
+                                ui.label(&win.title);
+                            });
+                        });
+                        
+                        let interact = ui.interact(
+                            row_resp.response.rect,
+                            ui.make_persistent_id(("row", &win.con_id)),
+                            egui::Sense::click(),
+                        );
+                        if interact.hovered() {
+                            self.selected = idx;
+                        }
+                        if interact.clicked() {
+                            self.activate(&ctx, win);
+                        }
+                    }
+                });
+            });
+    }
+}
+
+fn main() -> eframe::Result<()> {
+    let windows = fetch_windows();
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_title("Window Switcher").with_inner_size([640.0, 400.0]).with_decorations(false),
+        ..Default::default()
+    };
+
+    eframe::run_native(
+        "window-switcher",
+        options,
+        Box::new(|cc| Ok(Box::new(SwitcherApp::new(cc, windows)))),
+    )
 }
