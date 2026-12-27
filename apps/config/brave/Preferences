@@ -150,6 +150,7 @@
             }
         },
         "enable_closing_last_tab": false,
+        "enable_window_closing_confirm": true,
         "web_view_rounded_corners": true,
         "wayback_machine_enabled": false
     },
