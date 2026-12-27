@@ -184,6 +184,9 @@
     "download_bubble": {
         "partial_view_enabled": true
     },
+    "domain_diversity": {
+        "enable_do_not_track": true
+    },
     "https_only_mode_auto_enabled": true,
     "https_first_balanced_mode_enabled": false,
     "omnibox": {
