@@ -5,3 +5,8 @@ user_pref("browser.download.dir", "/home/abdul/Downloads/");
 user_pref("browser.download.downloadDir", "/home/abdul/Downloads/");
 user_pref("browser.download.folderList", 2);
 user_pref("browser.download.useDownloadDir", false);
+user_pref("layout.css.always_underline_links": true);
+user_pref("mail.inline_attachments": false);
+user_pref("mail.openMessageBehavior": 2);
+user_pref("mail.close_message_window.on_delete": false);
+user_pref("mailnews.mark_message_read.auto": false);
