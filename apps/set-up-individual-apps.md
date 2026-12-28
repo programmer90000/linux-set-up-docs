@@ -81,6 +81,10 @@ Inside Neovim, run:
 1. Go to `Settings > Search Engine`
 2. Update the default search engine in a normal window to Google
 3. Update the default search engine in a private window to Google
+4. Go to `Settings > System > Shortcuts`
+5. Remove all shortcuts
+6. Set the shortcut for `New tab` to `Ctrl + t`
+
 
 ## QEMU/ KVM
 
