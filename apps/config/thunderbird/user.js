@@ -31,3 +31,4 @@ user_pref("privacy.clearOnShutdown.cache", true);
 user_pref("places.history.enabled", false);
 user_pref("messenger.options.messagesStyle.theme", "dark");
 user_pref("messenger.options.messagesStyle.variant", "compact");
+user_pref("widget.gtk.overlay-scrollbars.enabled", false);
