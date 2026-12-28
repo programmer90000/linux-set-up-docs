@@ -11,3 +11,4 @@ user_pref("mail.openMessageBehavior": 2);
 user_pref("mail.close_message_window.on_delete": false);
 user_pref("mailnews.mark_message_read.auto": false);
 user_pref("mail.display_glyph": false);
+user_pref("mail.addressDisplayFormat": 0);
