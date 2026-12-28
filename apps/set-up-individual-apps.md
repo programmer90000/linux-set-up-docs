@@ -76,6 +76,12 @@ Inside Neovim, run:
 - Enable `Dark` theme
 - Login to all email accounts
 
+## Brave
+
+1. Go to `Settings > Search Engine`
+2. Update the default search engine in a normal window to Google
+3. Update the default search engine in a private window to Google
+
 ## QEMU/ KVM
 
 Follow the docs in [../installation.md](../installation.md) to create the VM
