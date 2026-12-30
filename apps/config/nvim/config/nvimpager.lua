@@ -2,7 +2,7 @@ vim.opt.rtp:prepend(vim.fn.expand("~/.config/nvim/plugins/nvimpager/"))
 
 require("nvimpager")
 
-nvimpager.maps = false
-nvimpager.git_colors = false
-nvimpager.follow = false
-nvimpager.follow_interval = 500
+vim.g.nvimpager_maps = false
+vim.g.nvimpager_git_colors = false
+vim.g.nvimpager_follow = false
+vim.g.nvimpager_follow_interval = 500
