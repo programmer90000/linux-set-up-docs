@@ -4,10 +4,20 @@ use gtk::{glib, prelude::*};
 use std::time::Duration;
 use swayipc::{Connection, EventType};
 
-fn fetch_workspace_names() -> Option<Vec<String>> {
+#[derive(Clone, Debug)]
+struct WorkspaceItem {
+    name: String,
+    focused: bool,
+}
+
+fn fetch_workspaces() -> Option<Vec<WorkspaceItem>> {
     let mut conn = Connection::new().ok()?;
     let workspaces = conn.get_workspaces().ok()?;
-    Some(workspaces.into_iter().map(|w| w.name).collect())
+    Some(workspaces.into_iter().map(|w| WorkspaceItem {
+        name: w.name,
+        focused: w.focused,
+    }).collect(),
+    )
 }
 
 fn switch_workspace(name: &str) {
@@ -17,17 +27,20 @@ fn switch_workspace(name: &str) {
     }
 }
 
-fn rebuild_list(list: &gtk::Box, pop: &gtk::Popover, names: &[String]) {
+fn rebuild_list(list: &gtk::Box, pop: &gtk::Popover, items: &[WorkspaceItem]) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
     }
     
-    for ws_name in names {
-        let btn = gtk::Button::with_label(ws_name);
+    for ws in items {
+        let btn = gtk::Button::with_label(&ws.name);
         btn.add_css_class("flat");
+        if ws.focused {
+            btn.add_css_class("focused");
+        }
         
         let pop = pop.clone();
-        let target = ws_name.clone();
+        let target = ws.name.clone();
         btn.connect_clicked(move |_| {
             pop.popdown();
             switch_workspace(&target);
@@ -37,25 +50,48 @@ fn rebuild_list(list: &gtk::Box, pop: &gtk::Popover, names: &[String]) {
     }
 }
 
+fn install_css() {
+    let provider = gtk::CssProvider::new();
+    provider.load_from_data(
+        "
+        button.focused {
+            font-weight: bold;
+            background-color: alpha(currentColor, 0.18);
+            border: 1px solid currentColor;
+            border-radius: 6px;
+        }
+        ",
+    );
+    if let Some(display) = gtk::gdk::Display::default() {
+        gtk::style_context_add_provider_for_display(
+            &display,
+            &provider,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+}
+
 pub fn build(ctx: &Ctx) -> gtk::Widget {
+    install_css();
+    
     let list = gtk::Box::new(gtk::Orientation::Vertical, 2);
     let (mb, pop) = menu_button(ctx, &list);
     mb.set_label(ctx.cfg.icon.as_deref().unwrap_or("▦"));
     tag(&mb, "workspaces-menu");
     
-    let (tx, rx) = async_channel::unbounded::<Vec<String>>();
+    let (tx, rx) = async_channel::unbounded::<Vec<WorkspaceItem>>();
     
     std::thread::spawn(move || {
-        if let Some(names) = fetch_workspace_names() {
-            let _ = tx.send_blocking(names);
+        if let Some(items) = fetch_workspaces() {
+            let _ = tx.send_blocking(items);
         }
         
         if let Ok(conn) = Connection::new() {
             if let Ok(events) = conn.subscribe([EventType::Workspace]) {
                 for ev in events {
                     if ev.is_ok() {
-                        if let Some(names) = fetch_workspace_names() {
-                            if tx.send_blocking(names).is_err() {
+                        if let Some(items) = fetch_workspaces() {
+                            if tx.send_blocking(items).is_err() {
                                 return;
                             }
                         }
@@ -66,8 +102,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         
         loop {
             std::thread::sleep(Duration::from_secs(2));
-            if let Some(names) = fetch_workspace_names() {
-                if tx.send_blocking(names).is_err() {
+            if let Some(items) = fetch_workspaces() {
+                if tx.send_blocking(items).is_err() {
                     return;
                 }
             }
@@ -77,8 +113,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     let list_ui = list.clone();
     let pop_ui = pop.clone();
     glib::spawn_future_local(async move {
-        while let Ok(names) = rx.recv().await {
-            rebuild_list(&list_ui, &pop_ui, &names);
+        while let Ok(items) = rx.recv().await {
+            rebuild_list(&list_ui, &pop_ui, &items);
         }
     });
     mb.upcast()
