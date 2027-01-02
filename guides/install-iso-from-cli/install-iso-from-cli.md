@@ -17,7 +17,7 @@ The new entry is your USB drive
 
 Run:
 ```
-sudo umount /dev/*
+sudo umount /dev/partitions-of-your-usb-drive
 ```
 
 Write the iso file to the USB:
